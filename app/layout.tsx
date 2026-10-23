@@ -2,8 +2,8 @@
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Gueton — Fundação",
-  description: "Fundação técnica do projeto Gueton.",
+  title: "Gueton Personalizados",
+  description: "Presentes personalizados feitos para tornar cada momento especial.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
