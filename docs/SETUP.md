@@ -1,0 +1,89 @@
+# Fundação do repositório e ambientes
+
+## Objetivo
+
+Este documento define o padrão inicial para desenvolvimento, revisão e execução do projeto Gueton. Ele será atualizado junto com a implementação da issue #3.
+
+## Estrutura planejada
+
+```text
+.
+├── docs/
+├── src/
+├── tests/
+├── .env.example
+├── package.json
+├── README.md
+└── ...
+```
+
+Os nomes finais de diretórios podem ser ajustados na implementação da fundação, mas a documentação deve continuar apontando para uma única fonte de verdade.
+
+## Variáveis de ambiente
+
+Segredos devem existir apenas no ambiente local ou no gerenciador de secrets do ambiente correspondente. O arquivo `.env.example` conterá nomes e descrições, nunca valores reais.
+
+Categorias previstas:
+
+- aplicação e URL pública;
+- banco de dados;
+- sessão e autenticação;
+- armazenamento de imagens e artes;
+- Mercado Pago;
+- Melhor Envio/Correios;
+- Mercado Livre;
+- Shopee;
+- e-mail e notificações.
+
+## Regras de Git
+
+- Branch padrão: `main`.
+- Desenvolvimento deve ocorrer em branches curtas e focadas.
+- Commits devem descrever uma mudança coesa.
+- Pull requests devem incluir validação executada e impacto operacional.
+- Segredos, dumps de banco, arquivos de arte e credenciais nunca entram no repositório.
+
+## Qualidade mínima
+
+Antes de abrir um pull request:
+
+1. executar lint;
+2. executar type-check;
+3. executar testes relevantes;
+4. verificar variáveis de ambiente;
+5. revisar impacto em estoque, pagamento e integrações;
+6. atualizar documentação diretamente relacionada.
+
+## Ambientes
+
+### Local
+
+Usado para desenvolvimento. Deve usar banco e credenciais próprios, sem dados reais.
+
+### Staging
+
+Usado para testar fluxos completos, integrações e migrações antes da produção.
+
+### Produção
+
+Usado por clientes e operação. Deve possuir backups, monitoramento, controle de acesso e procedimento de rollback.
+
+## Segurança operacional
+
+- Nunca registrar tokens ou dados completos de pagamento nos logs.
+- Validar assinatura e origem de webhooks.
+- Aplicar autorização no servidor, não apenas ocultando opções na interface.
+- Validar uploads por tipo, tamanho e conteúdo.
+- Limitar tentativas de autenticação e operações sensíveis.
+- Rotacionar credenciais comprometidas imediatamente.
+
+## Próximas decisões de implementação
+
+- escolher versão suportada do Node.js;
+- definir gerenciador de pacotes;
+- escolher ORM e estratégia de migrations;
+- escolher provedor de autenticação;
+- configurar CI;
+- definir política de branches e revisão;
+- configurar armazenamento e workers.
+
