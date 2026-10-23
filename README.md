@@ -49,3 +49,7 @@ Configure `DATABASE_URL` no ambiente local antes de executar comandos de banco; 
 ## Loja demonstrativa
 
 O MVP inclui as rotas /catalogo, /produto/[slug], /carrinho e /checkout, com catálogo local tipado. O carrinho e o checkout são apenas demonstração: não há persistência, pagamento ou pedido real.
+
+### Pagamento e frete
+
+Os contratos tipados e a configuração segura das integrações estão em [docs/INTEGRATIONS.md](./docs/INTEGRATIONS.md). Não existem chamadas externas, webhooks ou pagamentos reais nesta etapa.

@@ -87,3 +87,7 @@ Usado por clientes e operação. Deve possuir backups, monitoramento, controle d
 - definir política de branches e revisão;
 - configurar armazenamento e workers.
 
+
+## Pagamento e frete
+
+Consulte [INTEGRATIONS.md](./INTEGRATIONS.md). As vari�veis de provedores s�o opcionais e devem ser configuradas apenas no ambiente, nunca commitadas.
