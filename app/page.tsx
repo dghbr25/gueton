@@ -8,24 +8,24 @@ export default function Home() {
           <Link href="/" className="text-lg font-bold tracking-[0.18em]">
             GUETON
           </Link>
-          <nav aria-label="Navegação principal" className="hidden gap-8 text-sm font-medium sm:flex">
-            <a className="transition-colors hover:text-[var(--blue)]" href="#colecao">
-              Coleção
-            </a>
-            <a className="transition-colors hover:text-[var(--blue)]" href="#sobre">
+          <nav aria-label="NavegaÃƒÂ§ÃƒÂ£o principal" className="hidden gap-8 text-sm font-medium sm:flex">
+            <Link className="transition-colors hover:text-[var(--blue)]" href="/catalogo">
+              ColeÃƒÂ§ÃƒÂ£o
+            </Link>
+            <Link className="transition-colors hover:text-[var(--blue)]" href="/#sobre">
               Sobre a Gueton
-            </a>
-            <a className="transition-colors hover:text-[var(--blue)]" href="#contato">
+            </Link>
+            <Link className="transition-colors hover:text-[var(--blue)]" href="/#contato">
               Contato
-            </a>
+            </Link>
           </nav>
-          <button
+          <Link href="/carrinho"
             type="button"
             aria-label="Abrir carrinho"
             className="rounded-full border border-[var(--brown)]/20 px-4 py-2 text-sm font-semibold transition-colors hover:border-[var(--gold)] hover:text-[var(--gold)]"
           >
             Carrinho (0)
-          </button>
+          </Link>
         </div>
       </header>
 
@@ -35,24 +35,24 @@ export default function Home() {
             Feito para ser lembrado
           </p>
           <h1 className="max-w-2xl text-5xl font-bold leading-[1.05] tracking-tight sm:text-7xl">
-            Presentes com significado, feitos por você.
+            Presentes com significado, feitos por vocÃƒÂª.
           </h1>
           <p className="mt-7 max-w-xl text-lg leading-8 text-[var(--brown-soft)]">
-            Personalizados que transformam histórias, pessoas e momentos especiais em algo para guardar.
+            Personalizados que transformam histÃƒÂ³rias, pessoas e momentos especiais em algo para guardar.
           </p>
           <div className="mt-9 flex flex-wrap gap-4">
-            <a
-              href="#colecao"
+            <Link
+              href="/catalogo"
               className="rounded-full bg-[var(--brown)] px-6 py-3 text-sm font-bold text-[var(--cream)] transition-transform hover:-translate-y-0.5"
             >
-              Conheça a coleção
-            </a>
-            <a
-              href="#sobre"
+              ConheÃƒÂ§a a coleÃƒÂ§ÃƒÂ£o
+            </Link>
+            <Link
+              href="/#sobre"
               className="rounded-full border border-[var(--brown)]/25 px-6 py-3 text-sm font-bold transition-colors hover:border-[var(--blue)] hover:text-[var(--blue)]"
             >
-              Nossa história
-            </a>
+              Nossa histÃƒÂ³ria
+            </Link>
           </div>
         </div>
         <div className="relative min-h-80 overflow-hidden rounded-[2rem] bg-[var(--brown)] p-8 text-[var(--cream)] shadow-xl sm:min-h-96">
@@ -76,11 +76,11 @@ export default function Home() {
             {["Para celebrar", "Para presentear", "Para guardar"].map((title, index) => (
               <article key={title} className="rounded-3xl border border-[var(--brown)]/10 bg-[var(--cream)] p-6">
                 <div className="mb-12 flex h-28 items-end rounded-2xl bg-[var(--brown)]/10 p-4 text-4xl" aria-hidden="true">
-                  {["♡", "✧", "◇"][index]}
+                  {["Ã¢â„¢Â¡", "Ã¢Å“Â§", "Ã¢â€”â€¡"][index]}
                 </div>
                 <h2 className="text-xl font-bold">{title}</h2>
                 <p className="mt-2 text-sm leading-6 text-[var(--brown-soft)]">
-                  Uma seleção pensada para fazer cada ocasião ter a sua própria memória.
+                  Uma seleÃƒÂ§ÃƒÂ£o pensada para fazer cada ocasiÃƒÂ£o ter a sua prÃƒÂ³pria memÃƒÂ³ria.
                 </p>
               </article>
             ))}
@@ -91,9 +91,9 @@ export default function Home() {
       <section id="sobre" className="mx-auto max-w-6xl px-6 py-16 sm:px-10 sm:py-24">
         <div className="max-w-2xl">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--blue)]">Sobre a Gueton</p>
-          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">Detalhes que carregam histórias.</h2>
+          <h2 className="mt-4 text-3xl font-bold sm:text-4xl">Detalhes que carregam histÃƒÂ³rias.</h2>
           <p className="mt-5 text-lg leading-8 text-[var(--brown-soft)]">
-            Estamos construindo uma experiência de compra acolhedora, simples e feita para que a sua ideia vire
+            Estamos construindo uma experiÃƒÂªncia de compra acolhedora, simples e feita para que a sua ideia vire
             presente.
           </p>
         </div>
@@ -102,9 +102,10 @@ export default function Home() {
       <footer id="contato" className="bg-[var(--brown)] px-6 py-8 text-[var(--cream)] sm:px-10">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p className="font-bold tracking-[0.15em]">GUETON PERSONALIZADOS</p>
-          <p className="text-[var(--cream)]/70">Uma nova coleção está chegando.</p>
+          <p className="text-[var(--cream)]/70">Uma nova coleÃƒÂ§ÃƒÂ£o estÃƒÂ¡ chegando.</p>
         </div>
       </footer>
     </main>
   );
 }
+

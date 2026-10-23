@@ -45,3 +45,7 @@ O domínio transacional está definido em [`prisma/schema.prisma`](./prisma/sche
 - `npm run db:validate` — valida o schema sem criar migração.
 
 Configure `DATABASE_URL` no ambiente local antes de executar comandos de banco; não coloque credenciais no repositório.
+
+## Loja demonstrativa
+
+O MVP inclui as rotas /catalogo, /produto/[slug], /carrinho e /checkout, com catálogo local tipado. O carrinho e o checkout são apenas demonstração: não há persistência, pagamento ou pedido real.
