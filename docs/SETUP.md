@@ -97,3 +97,17 @@ Consulte [INTEGRATIONS.md](./INTEGRATIONS.md). As variáveis de provedores são op
 `npm test` executa Jest em `tests/` com configuração `jest.config.js`; não depende de PostgreSQL, APIs ou variáveis secretas. A cobertura é de comportamento, não de mera presença: configuração exige provedor e credencial, clientes sem configuração falham com código explícito, sincronização redige segredos, deduplica chaves e calcula backoff, e o catálogo valida preço/formatação.
 
 Cypress não foi instalado porque este repositório não possui servidor externo permanente nem fluxo E2E isolado configurado. `npm run e2e` informa essa limitação e retorna sucesso apenas como comando documental; portanto não deve ser apresentado como teste executado. O cenário manual recomendado é: `npm run dev` ? `/catalogo` ? abrir `/carrinho` ? “Simular item no carrinho” ? verificar total e navegação para checkout.
+
+## Deploy e operaÃ§Ã£o
+
+O guia operacional completo estÃ¡ em [`DEPLOYMENT.md`](./DEPLOYMENT.md). Ele complementa este setup com o fluxo de CI, separaÃ§Ã£o de ambientes, secrets, migrations, backups, monitoramento, incidentes e rollback. NÃ£o hÃ¡ credenciais ou infraestrutura provisionada.
+
+Para reproduzir o CI localmente:
+
+```bash
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
