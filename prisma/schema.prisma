@@ -1,0 +1,393 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  OPERATOR
+  ADMIN
+}
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+  DISCONTINUED
+}
+enum InventoryMovementType {
+  PURCHASE
+  SALE
+  RESERVATION
+  RELEASE
+  ADJUSTMENT
+  RETURN
+}
+enum Channel {
+  OWN_STORE
+  MERCADO_LIVRE
+  SHOPEE
+}
+enum ChannelAccountStatus {
+  ACTIVE
+  INACTIVE
+  ERROR
+}
+enum ListingStatus {
+  DRAFT
+  PUBLISHED
+  PAUSED
+  ERROR
+}
+enum OrderStatus {
+  PENDING
+  PAYMENT_CONFIRMED
+  IN_PRODUCTION
+  READY_TO_SHIP
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+enum PaymentStatus {
+  PENDING
+  AUTHORIZED
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+enum PaymentMethod {
+  PIX
+  CREDIT_CARD
+  DEBIT_CARD
+  BOLETO
+  OTHER
+}
+enum ShipmentStatus {
+  PENDING
+  LABEL_CREATED
+  SHIPPED
+  IN_TRANSIT
+  DELIVERED
+  RETURNED
+}
+enum ProductionStatus {
+  RECEIVED
+  WAITING_INFORMATION
+  ART_REVIEW
+  WAITING_APPROVAL
+  IN_PRODUCTION
+  READY_FOR_SHIPMENT
+  COMPLETED
+}
+enum CustomizationFileStatus {
+  UPLOADED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+enum SyncJobStatus {
+  PENDING
+  RUNNING
+  SUCCEEDED
+  FAILED
+  CANCELLED
+}
+enum WebhookStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+model User {
+  id           String       @id @default(cuid())
+  email        String       @unique
+  name         String?
+  role         UserRole     @default(CUSTOMER)
+  customer     Customer?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  approvedFiles CustomizationFile[] @relation("FileApprover")
+  uploadedFiles CustomizationFile[] @relation("FileUploader")
+  workflowsUpdated ProductionWorkflow[] @relation("WorkflowUpdater")
+}
+
+model Customer {
+  id          String    @id @default(cuid())
+  userId      String?   @unique
+  name        String
+  email       String
+  phone       String?
+  user        User?     @relation(fields: [userId], references: [id])
+  addresses   Address[]
+  orders      Order[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  @@index([email])
+}
+
+model Address {
+  id          String   @id @default(cuid())
+  customerId  String
+  label       String?
+  recipient   String
+  line1       String
+  line2       String?
+  number      String
+  district    String
+  city        String
+  state       String
+  postalCode  String
+  country     String   @default("BR")
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  orders      Order[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  @@index([customerId])
+}
+
+model Product {
+  id                    String             @id @default(cuid())
+  slug                  String             @unique
+  name                  String
+  description           String
+  status                ProductStatus      @default(DRAFT)
+  isCustomizable        Boolean            @default(false)
+  customizationOptions  Json?
+  productionDays        Int?
+  variants              ProductVariant[]
+  images                ProductImage[]
+  listings              ChannelListing[]
+  orderItems            OrderItem[]
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  @@index([status])
+}
+
+model ProductVariant {
+  id          String          @id @default(cuid())
+  productId   String
+  sku         String          @unique
+  name        String
+  price       Decimal         @db.Decimal(12, 2)
+  isActive    Boolean         @default(true)
+  attributes  Json?
+  product     Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventory   Inventory?
+  listings    ChannelListing[]
+  orderItems  OrderItem[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  @@index([productId])
+}
+
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String
+  url       String
+  altText   String?
+  sortOrder Int      @default(0)
+  isPrimary Boolean  @default(false)
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  @@index([productId, sortOrder])
+}
+
+model Inventory {
+  id          String             @id @default(cuid())
+  variantId   String             @unique
+  quantity    Int                @default(0)
+  reserved    Int                @default(0)
+  variant     ProductVariant     @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  movements   InventoryMovement[]
+  updatedAt   DateTime           @updatedAt
+}
+
+model InventoryMovement {
+  id          String                @id @default(cuid())
+  inventoryId String
+  type        InventoryMovementType
+  quantity    Int
+  reference   String?
+  reason      String?
+  idempotencyKey String            @unique
+  inventory   Inventory             @relation(fields: [inventoryId], references: [id])
+  createdAt   DateTime              @default(now())
+  @@index([inventoryId, createdAt])
+}
+
+model ChannelAccount {
+  id          String               @id @default(cuid())
+  channel     Channel
+  name        String
+  externalId  String
+  status      ChannelAccountStatus @default(INACTIVE)
+  credentials Json?
+  listings    ChannelListing[]
+  syncJobs    SyncJob[]
+  webhooks    WebhookEvent[]
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
+  @@unique([channel, externalId])
+}
+
+model ChannelListing {
+  id              String         @id @default(cuid())
+  channelAccountId String
+  productId       String
+  variantId       String?
+  externalId      String
+  status          ListingStatus  @default(DRAFT)
+  price           Decimal?       @db.Decimal(12, 2)
+  lastSyncedAt    DateTime?
+  channelAccount  ChannelAccount @relation(fields: [channelAccountId], references: [id], onDelete: Cascade)
+  product         Product        @relation(fields: [productId], references: [id])
+  variant         ProductVariant? @relation(fields: [variantId], references: [id])
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  @@unique([channelAccountId, externalId])
+  @@index([productId, variantId])
+}
+
+model Order {
+  id            String             @id @default(cuid())
+  publicNumber  String             @unique
+  customerId    String
+  addressId     String?
+  status        OrderStatus        @default(PENDING)
+  subtotal      Decimal            @db.Decimal(12, 2)
+  shippingTotal Decimal            @db.Decimal(12, 2)
+  total         Decimal            @db.Decimal(12, 2)
+  externalChannel Channel?
+  externalId    String?
+  customer      Customer           @relation(fields: [customerId], references: [id])
+  address       Address?           @relation(fields: [addressId], references: [id])
+  items         OrderItem[]
+  payments      Payment[]
+  shipments     Shipment[]
+  workflows     ProductionWorkflow[]
+  files         CustomizationFile[]
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+  @@unique([externalChannel, externalId])
+  @@index([customerId, createdAt])
+  @@index([status])
+}
+
+model OrderItem {
+  id            String         @id @default(cuid())
+  orderId       String
+  productId     String
+  variantId     String?
+  productName   String
+  sku           String
+  quantity      Int
+  unitPrice     Decimal        @db.Decimal(12, 2)
+  total         Decimal        @db.Decimal(12, 2)
+  order         Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product       Product        @relation(fields: [productId], references: [id])
+  variant       ProductVariant? @relation(fields: [variantId], references: [id])
+  files         CustomizationFile[]
+  @@index([orderId])
+}
+
+model Payment {
+  id          String        @id @default(cuid())
+  orderId     String
+  status      PaymentStatus @default(PENDING)
+  method      PaymentMethod
+  amount      Decimal       @db.Decimal(12, 2)
+  gateway     String?
+  gatewayId   String?
+  paidAt      DateTime?
+  order       Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  @@unique([gateway, gatewayId])
+  @@index([orderId, status])
+}
+
+model Shipment {
+  id             String         @id @default(cuid())
+  orderId        String
+  status         ShipmentStatus @default(PENDING)
+  carrier        String?
+  service        String?
+  trackingCode   String?
+  shippingCost   Decimal?       @db.Decimal(12, 2)
+  estimatedDays  Int?
+  order          Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  @@index([orderId, status])
+  @@unique([carrier, trackingCode])
+}
+
+model ProductionWorkflow {
+  id          String           @id @default(cuid())
+  orderId     String
+  status      ProductionStatus @default(RECEIVED)
+  notes       String?
+  updatedById String?
+  order       Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  updatedBy   User?            @relation("WorkflowUpdater", fields: [updatedById], references: [id])
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  @@index([orderId, status])
+}
+
+model CustomizationFile {
+  id             String                  @id @default(cuid())
+  orderId        String
+  orderItemId    String?
+  uploadedById   String?
+  approvedById   String?
+  version        Int                     @default(1)
+  url            String
+  fileName       String
+  status         CustomizationFileStatus @default(UPLOADED)
+  approvedAt     DateTime?
+  order          Order                   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItem      OrderItem?              @relation(fields: [orderItemId], references: [id])
+  uploadedBy     User?                   @relation("FileUploader", fields: [uploadedById], references: [id])
+  approvedBy     User?                   @relation("FileApprover", fields: [approvedById], references: [id])
+  createdAt      DateTime                @default(now())
+  @@unique([orderItemId, version])
+  @@index([orderId, status])
+}
+
+model SyncJob {
+  id              String         @id @default(cuid())
+  channelAccountId String?
+  type            String
+  status          SyncJobStatus  @default(PENDING)
+  idempotencyKey  String         @unique
+  externalId      String?
+  attempts        Int            @default(0)
+  errorMessage    String?
+  startedAt       DateTime?
+  finishedAt      DateTime?
+  channelAccount  ChannelAccount? @relation(fields: [channelAccountId], references: [id])
+  createdAt       DateTime       @default(now())
+  @@index([channelAccountId, status])
+}
+
+model WebhookEvent {
+  id              String          @id @default(cuid())
+  channelAccountId String?
+  providerEventId String
+  eventType       String
+  payload         Json
+  status          WebhookStatus    @default(RECEIVED)
+  processedAt     DateTime?
+  errorMessage    String?
+  channelAccount  ChannelAccount? @relation(fields: [channelAccountId], references: [id])
+  createdAt       DateTime        @default(now())
+  @@unique([channelAccountId, providerEventId])
+  @@index([status, createdAt])
+}

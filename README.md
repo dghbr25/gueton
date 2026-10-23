@@ -35,3 +35,13 @@ Os documentos de referência existentes foram preservados em [`docs/`](./docs/):
 - [`SETUP.md`](./docs/SETUP.md) — convenções de ambientes e operação.
 
 Consulte esses documentos antes de implementar as próximas etapas.
+
+### Banco de dados (Prisma/PostgreSQL)
+
+O domínio transacional está definido em [`prisma/schema.prisma`](./prisma/schema.prisma). Ainda não há migrações nem conexão com um banco nesta etapa.
+
+- `DATABASE_URL` é obrigatório para operações do Prisma (por exemplo, `postgresql://usuario:senha@localhost:5432/gueton`).
+- `npm run db:generate` — gera o Prisma Client.
+- `npm run db:validate` — valida o schema sem criar migração.
+
+Configure `DATABASE_URL` no ambiente local antes de executar comandos de banco; não coloque credenciais no repositório.
