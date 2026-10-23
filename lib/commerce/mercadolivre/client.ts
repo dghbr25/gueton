@@ -7,7 +7,7 @@ export interface MercadoLivreClient { createListing(listing: MercadoLivreListing
 export interface MercadoLivreClientOptions { readonly config?: MercadoLivreOAuthConfig; readonly fetch?: typeof globalThis.fetch; readonly baseUrl?: string; }
 
 export class UnconfiguredMercadoLivreClient implements MercadoLivreClient {
-  private fail(): never { throw new MercadoLivreError("NOT_CONFIGURED", "Mercado Livre is not configured; no request was made."); }
+  private fail(): MercadoLivreError { return new MercadoLivreError("NOT_CONFIGURED", "Mercado Livre is not configured; no request was made."); }
   createListing(_listing: MercadoLivreListing, _idempotency?: MercadoLivreIdempotency): Promise<MercadoLivreListing> { return Promise.reject(this.fail()); }
   getStock(_itemId: string): Promise<MercadoLivreStock> { return Promise.reject(this.fail()); }
   getOrder(_orderId: string): Promise<MercadoLivreOrder> { return Promise.reject(this.fail()); }

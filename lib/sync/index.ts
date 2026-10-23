@@ -1,4 +1,4 @@
-﻿/** Typed, provider-agnostic synchronization observability contracts. No jobs are run by this module. */
+/** Typed, provider-agnostic synchronization observability contracts. No jobs are run by this module. */
 export type SyncJobStatus = "queued" | "running" | "succeeded" | "failed" | "dead_letter" | "cancelled";
 export type SyncAttemptStatus = "running" | "succeeded" | "failed";
 export type SyncDirection = "inbound" | "outbound";
@@ -21,8 +21,8 @@ export function assertTransition(from: SyncJobStatus, to: SyncJobStatus): void {
 export function makeIdempotencyKey(provider: string, direction: SyncDirection, entity: SyncEntity, entityId: string, operation = "sync"): string { return [provider, direction, entity, entityId, operation].map((part) => encodeURIComponent(part.trim())).join(":"); }
 export function retryDelay(attempt: number, policy: RetryPolicy = DEFAULT_RETRY_POLICY): number { const exponential = Math.min(policy.maxDelayMs, policy.baseDelayMs * 2 ** Math.max(0, attempt - 1)); return Math.round(exponential * (1 + policy.jitter)); }
 
-const secret = /(bearer\s+|token|secret|password|authorization|api[-_]?key|access[-_]?token|refresh[-_]?token)[=: ]+[^,;\s]+/gi;
-export function sanitizeError(error: unknown, retryable = true): SanitizedError { const input = error instanceof Error ? error.message : String(error); const message = input.replace(secret, "$1[REDACTED]").slice(0, 500); return { code: error instanceof Error && error.name ? error.name : "SYNC_ERROR", message, retryable }; }
+const secret = /((?:bearer\s+|token|secret|password|authorization|api[-_]?key|access[-_]?token|refresh[-_]?token)[=: ]+)[^,;\s]+/gi;
+export function sanitizeError(error: unknown, retryable = true): SanitizedError { const input = error instanceof Error ? error.message : String(error); const message = input.replace(secret, (_match, prefix: string) => `${prefix}[REDACTED]`).slice(0, 500); return { code: error instanceof Error && error.name ? error.name : "SYNC_ERROR", message, retryable }; }
 function now(): string { return new Date().toISOString(); }
 function id(prefix: string): string { return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`; }
 

@@ -53,3 +53,18 @@ O MVP inclui as rotas /catalogo, /produto/[slug], /carrinho e /checkout, com cat
 ### Pagamento e frete
 
 Os contratos tipados e a configuração segura das integrações estão em [docs/INTEGRATIONS.md](./docs/INTEGRATIONS.md). Não existem chamadas externas, webhooks ou pagamentos reais nesta etapa.
+
+## Testes e qualidade
+
+A suíte unitária/integração leve usa Jest e roda sem banco, credenciais ou serviços externos:
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+Os testes cobrem configuração de pagamento/frete, falhas explícitas de clientes Mercado Livre/Shopee sem credenciais, sanitização, idempotência e retry da sincronização e regras do catálogo. O Jest usa `--runInBand` para resultados determinísticos.
+
+Não adicionamos Cypress ao bundle neste estágio: E2E exigiria instalar e manter um navegador/servidor Next. `npm run e2e` é deliberadamente informativo e não mascara execução ausente. Para uma validação manual equivalente, rode `npm run dev`, abra `/catalogo`, `/carrinho`, clique em “Simular item no carrinho” e confirme o total e o link para checkout. Isso não substitui uma execução E2E automatizada.

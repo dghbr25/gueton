@@ -91,3 +91,9 @@ Usado por clientes e operaÃ§Ã£o. Deve possuir backups, monitoramento, controle d
 ## Pagamento e frete
 
 Consulte [INTEGRATIONS.md](./INTEGRATIONS.md). As variáveis de provedores são opcionais e devem ser configuradas apenas no ambiente, nunca commitadas.
+
+## Testes automatizados (issue #12)
+
+`npm test` executa Jest em `tests/` com configuração `jest.config.js`; não depende de PostgreSQL, APIs ou variáveis secretas. A cobertura é de comportamento, não de mera presença: configuração exige provedor e credencial, clientes sem configuração falham com código explícito, sincronização redige segredos, deduplica chaves e calcula backoff, e o catálogo valida preço/formatação.
+
+Cypress não foi instalado porque este repositório não possui servidor externo permanente nem fluxo E2E isolado configurado. `npm run e2e` informa essa limitação e retorna sucesso apenas como comando documental; portanto não deve ser apresentado como teste executado. O cenário manual recomendado é: `npm run dev` ? `/catalogo` ? abrir `/carrinho` ? “Simular item no carrinho” ? verificar total e navegação para checkout.
