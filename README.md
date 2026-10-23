@@ -1,0 +1,37 @@
+﻿# Gueton
+
+Fundação mínima do projeto web Gueton, criada com Next.js, TypeScript, App Router, Tailwind CSS e ESLint. Esta etapa configura apenas a base técnica; não há loja, autenticação ou integrações implementadas.
+
+## Requisitos
+
+- Node.js compatível com a versão instalada no projeto (Node 22+ recomendado)
+- npm
+
+## Setup local
+
+```bash
+npm install
+Copy-Item .env.example .env.local # PowerShell
+# cp .env.example .env.local     # macOS/Linux
+npm run dev
+```
+
+Abra [http://localhost:3000](http://localhost:3000) no navegador.
+
+## Scripts
+
+- `npm run dev` — inicia o servidor de desenvolvimento.
+- `npm run lint` — executa o ESLint.
+- `npm run typecheck` — verifica os tipos TypeScript sem emitir arquivos.
+- `npm run build` — gera a build de produção.
+- `npm run start` — inicia a aplicação após a build.
+
+## Documentação
+
+Os documentos de referência existentes foram preservados em [`docs/`](./docs/):
+
+- [`ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — visão e decisões de arquitetura.
+- [`REQUIREMENTS.md`](./docs/REQUIREMENTS.md) — requisitos e regras de negócio.
+- [`SETUP.md`](./docs/SETUP.md) — convenções de ambientes e operação.
+
+Consulte esses documentos antes de implementar as próximas etapas.
