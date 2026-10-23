@@ -72,3 +72,7 @@ Não adicionamos Cypress ao bundle neste estágio: E2E exigiria instalar e mante
 ## Operação e deploy
 
 Consulte [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) para ambientes local/staging/produção, secrets, CI, banco, migrations, backups, observabilidade, rollback e prontidão. O documento é prescritivo: nenhum deploy ou recurso de infraestrutura é criado pelo repositório.
+## WhatsApp opcional
+O botão flutuante só aparece quando `NEXT_PUBLIC_WHATSAPP_NUMBER` estiver configurado. Use o número em formato internacional, apenas dígitos e sem `+`, espaços ou símbolos (ex.: `5511999999999`). A mensagem opcional fica em `NEXT_PUBLIC_WHATSAPP_MESSAGE`. O contato abre `https://wa.me/<numero>`; nenhum número é embutido no código.
+
+A home, newsletter, cupom e avaliações são demonstrativos: não há cadastro, pagamento ou avaliações reais processados.
