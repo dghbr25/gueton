@@ -52,8 +52,8 @@ export function WhatsAppButton() {
   const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
   const message = process.env.NEXT_PUBLIC_WHATSAPP_MESSAGE || "Olá! Quero conhecer a Gueton.";
   const href = number
-    ? `https://wa.me/${number}?text=${encodeURIComponent(message)}`
-    : `https://wa.me/?text=${encodeURIComponent(message)}`;
+     ? `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+    : `https://wa.me/text=${encodeURIComponent(message)}`;
 
   return (
     <a

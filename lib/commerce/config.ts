@@ -8,5 +8,5 @@ export function validateIntegrationConfig(env: NodeJS.ProcessEnv = process.env):
   };
 }
 function isConfigured(provider: string | undefined, credential: string | undefined): boolean {
-  return Boolean(provider?.trim() && credential?.trim());
+  return Boolean(provider.trim() && credential.trim());
 }
