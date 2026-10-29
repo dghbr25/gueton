@@ -8,18 +8,18 @@ export interface PaymentAmount {
 
 export interface PaymentRequest {
   readonly orderId: string;
-  readonly customerId: string;
+  readonly customerId?: string;
   readonly amount: PaymentAmount;
   readonly method: "pix" | "card" | "boleto";
   /** Token or provider reference only; never store raw card data. */
-  readonly paymentMethodToken: string;
+  readonly paymentMethodToken?: string;
 }
 
 export interface PaymentResponse {
-  readonly providerPaymentId: string;
+  readonly providerPaymentId?: string;
   readonly status: PaymentStatus;
   readonly amount: PaymentAmount;
-  readonly error: { readonly code: string; readonly message: string };
+  readonly error?: { readonly code: string; readonly message: string };
 }
 
 export interface PaymentGateway {
@@ -42,6 +42,5 @@ export class UnconfiguredPaymentGateway implements PaymentGateway {
     return { status: "failed", amount: { currency: "BRL", valueInCents: 0 }, error: { code: "PAYMENT_GATEWAY_NOT_CONFIGURED", message: new PaymentGatewayNotConfiguredError().message } };
   }
 }
-
 
 

@@ -1,14 +1,21 @@
-# Integração Mercado Livre
+# Contrato OpenAPI
 
-A fundação em `lib/commerce/mercadolivre/` é deliberadamente incremental e **não faz chamadas reais por padrão**. `createMercadoLivreClient()` devolve `UnconfiguredMercadoLivreClient` quando `ML_ACCESS_TOKEN` não está presente; esse adaptador lança `NOT_CONFIGURED` e nunca inventa sucesso.
+O contrato interno de sincronizaÃ§Ã£o estÃ¡ em [`openapi.yaml`](./openapi.yaml). Ele
+define requests, responses, autenticaÃ§Ã£o administrativa e idempotÃªncia para os
+canais Mercado Livre e Shopee. As rotas sÃ³ devem ser expostas depois de autenticaÃ§Ã£o,
+persistÃªncia e deduplicaÃ§Ã£o durÃ¡veis.
+
+# Integraï¿½ï¿½o Mercado Livre
+
+A fundaï¿½ï¿½o em `lib/commerce/mercadolivre/` ï¿½ deliberadamente incremental e **nï¿½o faz chamadas reais por padrï¿½o**. `createMercadoLivreClient()` devolve `UnconfiguredMercadoLivreClient` quando `ML_ACCESS_TOKEN` nï¿½o estï¿½ presente; esse adaptador lanï¿½a `NOT_CONFIGURED` e nunca inventa sucesso.
 
 ## Escopo atual
 
-- Configuração OAuth tipada, validada por presença e sem retornar/logar segredos.
-- Contratos para anúncios, categorias/atributos, estoque, pedidos, envios, notificações e chaves de idempotência.
-- Adaptador HTTP opt-in para criar anúncio e consultar estoque, pedido e envio.
-- Mapeamento explícito de falhas de autenticação, autorização, limite, validação, ausência, rede e provedor.
-- Parser de payload de notificação, sem endpoint ou webhook falso. A aplicação deve validar assinatura/origem e persistir eventos antes de processá-los.
+- Configuraï¿½ï¿½o OAuth tipada, validada por presenï¿½a e sem retornar/logar segredos.
+- Contratos para anï¿½ncios, categorias/atributos, estoque, pedidos, envios, notificaï¿½ï¿½es e chaves de idempotï¿½ncia.
+- Adaptador HTTP opt-in para criar anï¿½ncio e consultar estoque, pedido e envio.
+- Mapeamento explï¿½cito de falhas de autenticaï¿½ï¿½o, autorizaï¿½ï¿½o, limite, validaï¿½ï¿½o, ausï¿½ncia, rede e provedor.
+- Parser de payload de notificaï¿½ï¿½o, sem endpoint ou webhook falso. A aplicaï¿½ï¿½o deve validar assinatura/origem e persistir eventos antes de processï¿½-los.
 
 ## Credenciais e OAuth
 
@@ -18,33 +25,52 @@ Configure somente no ambiente seguro do servidor (nunca no Git):
 ML_CLIENT_ID=...
 ML_CLIENT_SECRET=...
 ML_REDIRECT_URI=https://seu-dominio.example/api/integrations/mercadolivre/callback
-ML_ACCESS_TOKEN=...       # opcional durante o bootstrap; necessário para chamadas
-ML_REFRESH_TOKEN=...      # opcional; rotação deve ser implementada depois
+ML_ACCESS_TOKEN=...       # opcional durante o bootstrap; necessï¿½rio para chamadas
+ML_REFRESH_TOKEN=...      # opcional; rotaï¿½ï¿½o deve ser implementada depois
 ML_USER_ID=...            # opcional
 ```
 
-`validateMercadoLivreConfig()` retorna apenas `configured` e `missing`. O fluxo futuro deve redirecionar o vendedor para a autorização Mercado Livre, trocar o `code` no callback server-side, armazenar tokens cifrados e renovar antes da expiração. Tokens não devem ir para cliente, logs ou respostas.
+`validateMercadoLivreConfig()` retorna apenas `configured` e `missing`. O fluxo futuro deve redirecionar o vendedor para a autorizaï¿½ï¿½o Mercado Livre, trocar o `code` no callback server-side, armazenar tokens cifrados e renovar antes da expiraï¿½ï¿½o. Tokens nï¿½o devem ir para cliente, logs ou respostas.
 
-## Limites, segurança e próximos passos
+## Limites, seguranï¿½a e prï¿½ximos passos
 
-Respeite limites/rate limits documentados pelo Mercado Livre e trate `RATE_LIMITED` com backoff. O header `X-Idempotency-Key` é aceito ao criar anúncio, mas a chave deve ser persistida e deduplicada no domínio para garantir idempotência real. Implementar, em etapas separadas: OAuth/token store, fila de sincronização, mapeamento de categorias/atributos por conta, reconciliação de estoque/pedidos, endpoint autenticado de webhook e observabilidade redigida.
+Respeite limites/rate limits documentados pelo Mercado Livre e trate `RATE_LIMITED` com backoff. O header `X-Idempotency-Key` ï¿½ aceito ao criar anï¿½ncio, mas a chave deve ser persistida e deduplicada no domï¿½nio para garantir idempotï¿½ncia real. Implementar, em etapas separadas: OAuth/token store, fila de sincronizaï¿½ï¿½o, mapeamento de categorias/atributos por conta, reconciliaï¿½ï¿½o de estoque/pedidos, endpoint autenticado de webhook e observabilidade redigida.
 
-Esta fundação não altera checkout, não publica produtos e não declara operação concluída sem resposta real do provedor.
+Esta fundaï¿½ï¿½o nï¿½o altera checkout, nï¿½o publica produtos e nï¿½o declara operaï¿½ï¿½o concluï¿½da sem resposta real do provedor.
 
 # Shopee Open Platform
 
-A fundação tipada em `lib/commerce/shopee/` é opt-in: sem credenciais, `createShopeeClient()` retorna um cliente que falha explicitamente com `NOT_CONFIGURED` e não faz chamadas. Não publica produtos por padrão, não altera checkout e não inventa sucesso.
+A fundaï¿½ï¿½o tipada em `lib/commerce/shopee/` ï¿½ opt-in: sem credenciais, `createShopeeClient()` retorna um cliente que falha explicitamente com `NOT_CONFIGURED` e nï¿½o faz chamadas. Nï¿½o publica produtos por padrï¿½o, nï¿½o altera checkout e nï¿½o inventa sucesso.
 
-## Credenciais e conexão
+## Credenciais e conexï¿½o
 
-No ambiente seguro do servidor, configure `SHOPEE_PARTNER_ID`, `SHOPEE_PARTNER_KEY`, `SHOPEE_SHOP_ID` e `SHOPEE_ACCESS_TOKEN` (e opcionalmente `SHOPEE_REDIRECT_URI`). Nunca registre ou envie esses valores ao cliente. O fluxo de conexão futuro deve usar autorização oficial, callback server-side, armazenamento cifrado e rotação de token.
+No ambiente seguro do servidor, configure `SHOPEE_PARTNER_ID`, `SHOPEE_PARTNER_KEY`, `SHOPEE_SHOP_ID` e `SHOPEE_ACCESS_TOKEN` (e opcionalmente `SHOPEE_REDIRECT_URI`). Nunca registre ou envie esses valores ao cliente. O fluxo de conexï¿½o futuro deve usar autorizaï¿½ï¿½o oficial, callback server-side, armazenamento cifrado e rotaï¿½ï¿½o de token.
 
-A assinatura segue o padrão Open Platform: HMAC-SHA256 com `partner_key` sobre `partner_id + path + timestamp + access_token + shop_id`; a requisição inclui os parâmetros assinados. O cliente HTTP só é criado quando todas as credenciais existem.
+A assinatura segue o padrï¿½o Open Platform: HMAC-SHA256 com `partner_key` sobre `partner_id + path + timestamp + access_token + shop_id`; a requisiï¿½ï¿½o inclui os parï¿½metros assinados. O cliente HTTP sï¿½ ï¿½ criado quando todas as credenciais existem.
 
 ## Escopo e limites
 
-Há contratos para produtos/anúncios, variações, estoque, pedidos, envios, notificações e idempotência. Erros distinguem autenticação, autorização, validação, ausência, rede, provedor e `429` (com `retryAfter` quando fornecido). A chave de idempotência é aceita pela API local, mas deduplicação durável ainda requer persistência no domínio. `parseShopeeWebhook` apenas valida o formato; não há endpoint falso: produção deve validar origem/assinatura conforme o produto Shopee, persistir e deduplicar o evento.
+Hï¿½ contratos para produtos/anï¿½ncios, variaï¿½ï¿½es, estoque, pedidos, envios, notificaï¿½ï¿½es e idempotï¿½ncia. Erros distinguem autenticaï¿½ï¿½o, autorizaï¿½ï¿½o, validaï¿½ï¿½o, ausï¿½ncia, rede, provedor e `429` (com `retryAfter` quando fornecido). A chave de idempotï¿½ncia ï¿½ aceita pela API local, mas deduplicaï¿½ï¿½o durï¿½vel ainda requer persistï¿½ncia no domï¿½nio. `parseShopeeWebhook` apenas valida o formato; nï¿½o hï¿½ endpoint falso: produï¿½ï¿½o deve validar origem/assinatura conforme o produto Shopee, persistir e deduplicar o evento.
 
-## Próximos passos
+## Prï¿½ximos passos
 
-Implementar OAuth/token store cifrado, fila com backoff e limites documentados por endpoint, reconciliação de estoque/pedidos, mapeamento de categorias, endpoint autenticado de notificações e testes com fixtures. A integração não declara sucesso sem resposta real do provedor.
+Implementar OAuth/token store cifrado, fila com backoff e limites documentados por endpoint, reconciliaï¿½ï¿½o de estoque/pedidos, mapeamento de categorias, endpoint autenticado de notificaï¿½ï¿½es e testes com fixtures. A integraï¿½ï¿½o nï¿½o declara sucesso sem resposta real do provedor.
+## TikTok
+
+As pÃ¡ginas TikTok GO consultadas neste projeto descrevem o **TikTok GO Dining SaaS**,
+voltado a estabelecimentos de alimentaÃ§Ã£o, outlets, vouchers e resgate. Essa API nÃ£o
+Ã© um substituto para a API de Seller/Commerce do TikTok Shop e nÃ£o deve ser usada para
+publicar os produtos personalizados da Gueton.
+
+TambÃ©m nÃ£o confundimos as seguintes superfÃ­cies:
+
+- Research API: consulta dados de pesquisa, incluindo informaÃ§Ãµes de lojas;
+- Content Publishing: publica vÃ­deos ou rascunhos no TikTok;
+- Mini Games: experiÃªncias de jogos;
+- TikTok GO Dining: operaÃ§Ã£o de restaurantes e vouchers.
+
+A integraÃ§Ã£o de produtos fÃ­sicos sÃ³ deve ser implementada quando a documentaÃ§Ã£o oficial
+da API Seller/Commerce do TikTok Shop estiver identificada. Nesse momento, o conector
+deverÃ¡ seguir os mesmos contratos de requests/responses, idempotÃªncia, tratamento de
+limites e testes sandbox dos demais canais. NÃ£o hÃ¡ credenciais TikTok no `.env.example`
+atÃ© que essa superfÃ­cie seja confirmada.

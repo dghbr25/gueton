@@ -10,11 +10,24 @@ export interface MercadoLivreOAuthConfig {
 export interface MercadoLivreConfigStatus { readonly configured: boolean; readonly missing: readonly string[]; }
 
 export function getMercadoLivreConfig(env: NodeJS.ProcessEnv = process.env): MercadoLivreOAuthConfig {
-  return { clientId: env.ML_CLIENT_ID.trim() || undefined, clientSecret: env.ML_CLIENT_SECRET.trim() || undefined, redirectUri: env.ML_REDIRECT_URI.trim() || undefined, accessToken: env.ML_ACCESS_TOKEN.trim() || undefined, refreshToken: env.ML_REFRESH_TOKEN.trim() || undefined, userId: env.ML_USER_ID.trim() || undefined };
+  return {
+    clientId: value(env.ML_CLIENT_ID),
+    clientSecret: value(env.ML_CLIENT_SECRET),
+    redirectUri: value(env.ML_REDIRECT_URI),
+    accessToken: value(env.ML_ACCESS_TOKEN),
+    refreshToken: value(env.ML_REFRESH_TOKEN),
+    userId: value(env.ML_USER_ID),
+  };
 }
 
 export function validateMercadoLivreConfig(env: NodeJS.ProcessEnv = process.env): MercadoLivreConfigStatus {
   const config = getMercadoLivreConfig(env);
-  const missing = ["ML_CLIENT_ID", "ML_CLIENT_SECRET", "ML_REDIRECT_URI"].filter((key) => !env[key].trim());
+  const missing = ["ML_CLIENT_ID", "ML_CLIENT_SECRET", "ML_REDIRECT_URI"].filter(
+    (key) => !value(env[key]),
+  );
   return { configured: Boolean(config.clientId && config.clientSecret && config.redirectUri), missing };
+}
+
+function value(input: string | undefined): string {
+  return input?.trim() ?? "";
 }

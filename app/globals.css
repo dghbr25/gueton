@@ -31,3 +31,45 @@ body {
   background: var(--gold);
   color: var(--brown);
 }
+
+@keyframes gueton-brand-reveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.82) translateY(12px);
+    filter: blur(8px);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.03) translateY(0);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes gueton-brand-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 rgba(200, 146, 62, 0), 0 24px 70px rgba(0, 0, 0, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 70px rgba(200, 146, 62, 0.55), 0 24px 70px rgba(0, 0, 0, 0.3);
+  }
+}
+
+.gueton-brand-intro {
+  animation: gueton-brand-reveal 0.7s ease-out both;
+}
+
+.gueton-brand-intro-logo {
+  animation: gueton-brand-reveal 1.15s ease-out both, gueton-brand-glow 2.4s ease-in-out 0.8s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gueton-brand-intro,
+  .gueton-brand-intro-logo {
+    animation: none;
+  }
+}

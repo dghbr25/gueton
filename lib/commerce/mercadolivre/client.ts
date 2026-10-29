@@ -1,28 +1,174 @@
 import { getMercadoLivreConfig, MercadoLivreOAuthConfig } from "./config";
-import { MercadoLivreIdempotency, MercadoLivreListing, MercadoLivreNotification, MercadoLivreOrder, MercadoLivreShipment, MercadoLivreStock } from "./types";
+import {
+  MercadoLivreIdempotency,
+  MercadoLivreListing,
+  MercadoLivreNotification,
+  MercadoLivreOrder,
+  MercadoLivreShipment,
+  MercadoLivreStock,
+} from "./types";
 
-export type MercadoLivreErrorCode = "NOT_CONFIGURED" | "AUTHENTICATION" | "AUTHORIZATION" | "RATE_LIMITED" | "VALIDATION" | "NOT_FOUND" | "NETWORK" | "PROVIDER";
-export class MercadoLivreError extends Error { constructor(readonly code: MercadoLivreErrorCode, message: string, readonly status: number) { super(message); this.name = "MercadoLivreError"; } }
-export interface MercadoLivreClient { createListing(listing: MercadoLivreListing, idempotency: MercadoLivreIdempotency): Promise<MercadoLivreListing>; getStock(itemId: string): Promise<MercadoLivreStock>; getOrder(orderId: string): Promise<MercadoLivreOrder>; getShipment(shipmentId: string): Promise<MercadoLivreShipment>; }
-export interface MercadoLivreClientOptions { readonly config: MercadoLivreOAuthConfig; readonly fetch: typeof globalThis.fetch; readonly baseUrl: string; }
+export type MercadoLivreErrorCode =
+  | "NOT_CONFIGURED"
+  | "AUTHENTICATION"
+  | "AUTHORIZATION"
+  | "RATE_LIMITED"
+  | "VALIDATION"
+  | "NOT_FOUND"
+  | "NETWORK"
+  | "PROVIDER";
+
+export class MercadoLivreError extends Error {
+  constructor(
+    readonly code: MercadoLivreErrorCode,
+    message: string,
+    readonly status = 0,
+  ) {
+    super(message);
+    this.name = "MercadoLivreError";
+  }
+}
+
+export interface MercadoLivreClient {
+  createListing(
+    listing: MercadoLivreListing,
+    idempotency: MercadoLivreIdempotency,
+  ): Promise<MercadoLivreListing>;
+  getStock(itemId: string): Promise<MercadoLivreStock>;
+  getOrder(orderId: string): Promise<MercadoLivreOrder>;
+  getShipment(shipmentId: string): Promise<MercadoLivreShipment>;
+}
+
+export interface MercadoLivreClientOptions {
+  readonly config?: MercadoLivreOAuthConfig;
+  readonly fetch?: typeof globalThis.fetch;
+  readonly baseUrl?: string;
+}
 
 export class UnconfiguredMercadoLivreClient implements MercadoLivreClient {
-  private fail(): MercadoLivreError { return new MercadoLivreError("NOT_CONFIGURED", "Mercado Livre is not configured; no request was made."); }
-  createListing(_listing: MercadoLivreListing, _idempotency: MercadoLivreIdempotency): Promise<MercadoLivreListing> { return Promise.reject(this.fail()); }
-  getStock(_itemId: string): Promise<MercadoLivreStock> { return Promise.reject(this.fail()); }
-  getOrder(_orderId: string): Promise<MercadoLivreOrder> { return Promise.reject(this.fail()); }
-  getShipment(_shipmentId: string): Promise<MercadoLivreShipment> { return Promise.reject(this.fail()); }
+  private fail(): MercadoLivreError {
+    return new MercadoLivreError(
+      "NOT_CONFIGURED",
+      "Mercado Livre is not configured; no request was made.",
+    );
+  }
+
+  createListing(
+    _listing: MercadoLivreListing,
+    _idempotency: MercadoLivreIdempotency,
+  ): Promise<MercadoLivreListing> {
+    return Promise.reject(this.fail());
+  }
+  getStock(_itemId: string): Promise<MercadoLivreStock> {
+    return Promise.reject(this.fail());
+  }
+  getOrder(_orderId: string): Promise<MercadoLivreOrder> {
+    return Promise.reject(this.fail());
+  }
+  getShipment(_shipmentId: string): Promise<MercadoLivreShipment> {
+    return Promise.reject(this.fail());
+  }
 }
 
 export class MercadoLivreHttpClient implements MercadoLivreClient {
-  private readonly fetcher: typeof globalThis.fetch; private readonly config: MercadoLivreOAuthConfig; private readonly baseUrl: string;
-  constructor(options: MercadoLivreClientOptions = {}) { this.config = options.config  getMercadoLivreConfig(); this.fetcher = options.fetch  globalThis.fetch; this.baseUrl = options.baseUrl  "https://api.mercadolibre.com"; if (!this.config.accessToken) throw new MercadoLivreError("NOT_CONFIGURED", "Mercado Livre access token is not configured."); }
-  private async request<T>(path: string, init: RequestInit = {}): Promise<T> { const headers = new Headers(init.headers); headers.set("Authorization", `Bearer ${this.config.accessToken}`); headers.set("Accept", "application/json"); if (init.body) headers.set("Content-Type", "application/json"); let response: Response; try { response = await this.fetcher(`${this.baseUrl}${path}`, { ...init, headers }); } catch { throw new MercadoLivreError("NETWORK", "Mercado Livre request failed before receiving a response."); } if (!response.ok) { const code: MercadoLivreErrorCode = response.status === 401  "AUTHENTICATION" : response.status === 403  "AUTHORIZATION" : response.status === 404  "NOT_FOUND" : response.status === 429  "RATE_LIMITED" : response.status >= 400 && response.status < 500  "VALIDATION" : "PROVIDER"; throw new MercadoLivreError(code, `Mercado Livre request failed (${response.status}).`, response.status); } return response.json() as Promise<T>; }
-  createListing(listing: MercadoLivreListing, idempotency: MercadoLivreIdempotency) { return this.request<MercadoLivreListing>("/items", { method: "POST", headers: idempotency  { "X-Idempotency-Key": idempotency.key } : undefined, body: JSON.stringify(listing) }); }
-  getStock(itemId: string) { return this.request<MercadoLivreStock>(`/items/${encodeURIComponent(itemId)}`); }
-  getOrder(orderId: string) { return this.request<MercadoLivreOrder>(`/orders/${encodeURIComponent(orderId)}`); }
-  getShipment(shipmentId: string) { return this.request<MercadoLivreShipment>(`/shipments/${encodeURIComponent(shipmentId)}`); }
+  private readonly fetcher: typeof globalThis.fetch;
+  private readonly config: MercadoLivreOAuthConfig;
+  private readonly baseUrl: string;
+
+  constructor(options: MercadoLivreClientOptions = {}) {
+    this.config = options.config ?? getMercadoLivreConfig();
+    this.fetcher = options.fetch ?? globalThis.fetch;
+    this.baseUrl = options.baseUrl ?? "https://api.mercadolibre.com";
+    if (!this.config.accessToken) {
+      throw new MercadoLivreError(
+        "NOT_CONFIGURED",
+        "Mercado Livre access token is not configured.",
+      );
+    }
+  }
+
+  private async request<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const headers = new Headers(init.headers);
+    headers.set("Authorization", `Bearer ${this.config.accessToken}`);
+    headers.set("Accept", "application/json");
+    if (init.body) headers.set("Content-Type", "application/json");
+
+    let response: Response;
+    try {
+      response = await this.fetcher(`${this.baseUrl}${path}`, { ...init, headers });
+    } catch {
+      throw new MercadoLivreError(
+        "NETWORK",
+        "Mercado Livre request failed before receiving a response.",
+      );
+    }
+
+    if (!response.ok) {
+      const code: MercadoLivreErrorCode =
+        response.status === 401
+          ? "AUTHENTICATION"
+          : response.status === 403
+            ? "AUTHORIZATION"
+            : response.status === 404
+              ? "NOT_FOUND"
+              : response.status === 429
+                ? "RATE_LIMITED"
+                : response.status >= 400 && response.status < 500
+                  ? "VALIDATION"
+                  : "PROVIDER";
+      throw new MercadoLivreError(
+        code,
+        `Mercado Livre request failed (${response.status}).`,
+        response.status,
+      );
+    }
+    return response.json() as Promise<T>;
+  }
+
+  createListing(listing: MercadoLivreListing, idempotency: MercadoLivreIdempotency) {
+    return this.request<MercadoLivreListing>("/items", {
+      method: "POST",
+      headers: { "X-Idempotency-Key": idempotency.key },
+      body: JSON.stringify(listing),
+    });
+  }
+  getStock(itemId: string) {
+    return this.request<MercadoLivreStock>(`/items/${encodeURIComponent(itemId)}`);
+  }
+  getOrder(orderId: string) {
+    return this.request<MercadoLivreOrder>(`/orders/${encodeURIComponent(orderId)}`);
+  }
+  getShipment(shipmentId: string) {
+    return this.request<MercadoLivreShipment>(`/shipments/${encodeURIComponent(shipmentId)}`);
+  }
 }
 
-export function createMercadoLivreClient(options: MercadoLivreClientOptions = {}): MercadoLivreClient { const config = options.config  getMercadoLivreConfig(); return config.accessToken  new MercadoLivreHttpClient({ ...options, config }) : new UnconfiguredMercadoLivreClient(); }
-export function parseMercadoLivreNotification(payload: unknown): MercadoLivreNotification | null { if (!payload || typeof payload !== "object") return null; const value = payload as Record<string, unknown>; return typeof value.resource === "string" && typeof value.user_id === "string" && typeof value.topic === "string"  { resource: value.resource, userId: value.user_id, topic: value.topic, applicationId: typeof value.application_id === "string"  value.application_id : undefined } : null; }
+export function createMercadoLivreClient(
+  options: MercadoLivreClientOptions = {},
+): MercadoLivreClient {
+  const config = options.config ?? getMercadoLivreConfig();
+  return config.accessToken
+    ? new MercadoLivreHttpClient({ ...options, config })
+    : new UnconfiguredMercadoLivreClient();
+}
+
+export function parseMercadoLivreNotification(
+  payload: unknown,
+): MercadoLivreNotification | null {
+  if (!payload || typeof payload !== "object") return null;
+  const value = payload as Record<string, unknown>;
+  if (
+    typeof value.resource !== "string" ||
+    typeof value.user_id !== "string" ||
+    typeof value.topic !== "string"
+  ) {
+    return null;
+  }
+  return {
+    resource: value.resource,
+    userId: value.user_id,
+    topic: value.topic,
+    applicationId: typeof value.application_id === "string" ? value.application_id : "",
+    receivedAt: new Date().toISOString(),
+  };
+}

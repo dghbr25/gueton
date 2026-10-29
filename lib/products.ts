@@ -1,5 +1,5 @@
 ﻿export type ProductSection = "mais-vendidos" | "presentes" | "personalizados" | "kits" | "novidades";
-export type Product = { slug:string; name:string; description:string; price:number; category:string; section:ProductSection; emoji:string; production:string; rating:number; reviewCount:number; badge:string };
+export type Product = { slug:string; name:string; description:string; price:number; category:string; section:ProductSection; emoji:string; production:string; rating:number; reviewCount:number; badge?:string };
 export const products: Product[] = [
 {slug:"caneca-afeto",name:"Caneca Afeto",description:"Uma caneca para transformar o café em memória.",price:59.9,category:"Canecas",section:"mais-vendidos",emoji:"☕",production:"5 a 7 dias úteis",rating:4.9,reviewCount:28,badge:"Queridinho"},
 {slug:"quadro-memoria",name:"Quadro Memória",description:"Arte afetiva para guardar uma história especial.",price:89.9,category:"Presentes",section:"presentes",emoji:"🖼️",production:"7 a 10 dias úteis",rating:4.8,reviewCount:16,badge:"Presente"},
