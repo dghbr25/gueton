@@ -1,0 +1,85 @@
+import { createHash, randomBytes } from "node:crypto";
+import { getAuthenticatedUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { ContractError, failure, isRecord, readJson } from "@/lib/contracts/http";
+
+type CheckoutItem = { variantId: string; quantity: number };
+
+function parseCheckout(value: unknown): { items: CheckoutItem[]; addressId: string; cartId?: string } {
+  if (!isRecord(value) || !Array.isArray(value.items) || value.items.length === 0 || value.items.length > 50) {
+    throw new ContractError("BAD_REQUEST", "items must contain between 1 and 50 entries.");
+  }
+  const items = value.items.map((item) => {
+    if (!isRecord(item) || typeof item.variantId !== "string" || typeof item.quantity !== "number" || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) {
+      throw new ContractError("BAD_REQUEST", "Each item requires a valid variantId and quantity.");
+    }
+    return { variantId: item.variantId.trim(), quantity: item.quantity };
+  });
+  if (new Set(items.map((item) => item.variantId)).size !== items.length) throw new ContractError("BAD_REQUEST", "Each variant may appear only once.");
+  if (value.shippingTotalInCents !== undefined) throw new ContractError("BAD_REQUEST", "shippingTotalInCents is calculated by the server.");
+  if (typeof value.addressId !== "string" || !value.addressId.trim()) throw new ContractError("BAD_REQUEST", "addressId is required for checkout.");
+  return { items, addressId: value.addressId.trim(), ...(typeof value.cartId === "string" && value.cartId.trim() ? { cartId: value.cartId.trim() } : {}) };
+}
+
+function getServerShippingTotalInCents(): number {
+  const configured = process.env.SHIPPING_FLAT_RATE_IN_CENTS?.trim();
+  if (!configured) return 0;
+  const value = Number(configured);
+  if (!Number.isInteger(value) || value < 0) throw new ContractError("SERVICE_UNAVAILABLE", "Server shipping configuration is invalid.");
+  return value;
+}
+
+export async function POST(request: Request) {
+  const idempotencyKey = request.headers.get("Idempotency-Key")?.trim();
+  if (!idempotencyKey || idempotencyKey.length > 200) return failure(400, "BAD_REQUEST", "Idempotency-Key header is required.");
+  try {
+    const user = await getAuthenticatedUser(request);
+    if (!user?.customer) return failure(401, "UNAUTHORIZED", "A customer session is required.");
+    const body = parseCheckout(await readJson(request));
+    const shippingTotalInCents = getServerShippingTotalInCents();
+    const requestHash = createHash("sha256").update(JSON.stringify(body)).digest("hex");
+    const existing = await db.idempotencyRecord.findUnique({ where: { scope_key: { scope: "checkout:create-order", key: idempotencyKey } } });
+    if (existing) {
+      if (existing.requestHash !== requestHash) return failure(409, "CONFLICT", "Idempotency-Key was already used with a different request.");
+      return Response.json({ data: existing.responseJson, requestId: crypto.randomUUID() }, { status: existing.statusCode });
+    }
+    const result = await db.$transaction(async (tx) => {
+      const variants = await tx.productVariant.findMany({ where: { id: { in: body.items.map((item) => item.variantId) }, isActive: true }, include: { product: true, inventory: true } });
+      if (variants.length !== body.items.length) throw new ContractError("NOT_FOUND", "One or more product variants were not found.");
+      const address = await tx.address.findFirst({ where: { id: body.addressId, customerId: user.customer!.id } });
+      if (!address) throw new ContractError("NOT_FOUND", "Address does not belong to the authenticated customer.");
+      if (body.cartId) {
+        const cart = await tx.cart.findFirst({ where: { id: body.cartId, customerId: user.customer!.id, status: "ACTIVE" } });
+        if (!cart) throw new ContractError("CONFLICT", "Cart does not belong to the authenticated customer or is no longer active.");
+      }
+      const byId = new Map(variants.map((variant) => [variant.id, variant]));
+      let subtotalInCents = 0;
+      const orderItems: Array<{ productId: string; variantId: string; productName: string; sku: string; quantity: number; unitPrice: number; total: number }> = [];
+      for (const item of body.items) {
+        const variant = byId.get(item.variantId);
+        if (!variant?.inventory) throw new ContractError("CONFLICT", `Variant ${item.variantId} has no inventory record.`);
+        const available = variant.inventory.quantity - variant.inventory.reserved;
+        if (available < item.quantity) throw new ContractError("CONFLICT", `Insufficient stock for ${variant.product.name}.`);
+        const unitPriceInCents = Math.round(Number(variant.price) * 100);
+        const totalInCents = unitPriceInCents * item.quantity;
+        subtotalInCents += totalInCents;
+        orderItems.push({ productId: variant.productId, variantId: variant.id, productName: variant.product.name, sku: variant.sku, quantity: item.quantity, unitPrice: unitPriceInCents / 100, total: totalInCents / 100 });
+      }
+      const totalInCents = subtotalInCents + shippingTotalInCents;
+      const order = await tx.order.create({ data: { publicNumber: `GUE-${Date.now()}-${randomBytes(3).toString("hex").toUpperCase()}`, customerId: user.customer!.id, addressId: body.addressId, cartId: body.cartId, subtotal: subtotalInCents / 100, shippingTotal: shippingTotalInCents / 100, total: totalInCents / 100, items: { create: orderItems }, payments: { create: { method: "OTHER", amount: totalInCents / 100 } } } });
+      for (const item of body.items) {
+        const variant = byId.get(item.variantId)!;
+        const updated = await tx.inventory.updateMany({ where: { id: variant.inventory!.id, reserved: { lte: variant.inventory!.quantity - item.quantity } }, data: { reserved: { increment: item.quantity } } });
+        if (updated.count !== 1) throw new ContractError("CONFLICT", `Stock changed while creating the order for ${variant.product.name}.`);
+        await tx.inventoryMovement.create({ data: { inventoryId: variant.inventory!.id, type: "RESERVATION", quantity: item.quantity, reference: order.id, idempotencyKey: `${idempotencyKey}:reservation:${variant.id}` } });
+      }
+      if (body.cartId) await tx.cart.update({ where: { id: body.cartId }, data: { status: "CONVERTED" } });
+      return { orderId: order.id, publicNumber: order.publicNumber, status: order.status, subtotalInCents, shippingTotalInCents, totalInCents };
+    });
+    await db.idempotencyRecord.create({ data: { scope: "checkout:create-order", key: idempotencyKey, requestHash, statusCode: 201, responseJson: result, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
+    return Response.json({ data: result, requestId: crypto.randomUUID() }, { status: 201 });
+  } catch (error) {
+    if (error instanceof ContractError) return failure(error.code === "NOT_FOUND" ? 404 : error.code === "CONFLICT" ? 409 : error.code === "SERVICE_UNAVAILABLE" ? 503 : 400, error.code, error.message, error.details);
+    return failure(503, "SERVICE_UNAVAILABLE", "Checkout persistence is unavailable.");
+  }
+}

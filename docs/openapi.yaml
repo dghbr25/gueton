@@ -1,19 +1,129 @@
 openapi: 3.1.0
 info:
   title: Gueton Channel Integration API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Contract-first API for publishing Gueton products and reconciling marketplace
-    data. These routes must remain protected by administrator authentication and
-    durable idempotency before being exposed in production.
+    data. Authentication, checkout and integration routes use explicit request and
+    response envelopes. Write operations require durable idempotency before production.
 servers:
   - url: https://api.example.com
     description: Placeholder server; configure per environment.
 tags:
+  - name: Authentication
+  - name: Cart
+  - name: Checkout
   - name: Products
   - name: Stock
   - name: Orders
 paths:
+  /api/auth/login:
+    post:
+      operationId: createSession
+      tags: [Authentication]
+      summary: Create a customer or operator session
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/auth/session:
+    get:
+      operationId: getSession
+      tags: [Authentication]
+      security:
+        - SessionBearer: []
+      responses:
+        '200':
+          description: Current authenticated user
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/cart/items:
+    get:
+      operationId: getCart
+      tags: [Cart]
+      security:
+        - SessionBearer: []
+      responses:
+        '200':
+          description: Active customer cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+    put:
+      operationId: upsertCartItem
+      tags: [Cart]
+      security:
+        - SessionBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemRequest'
+      responses:
+        '200':
+          description: Updated active cart
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /api/checkout/orders:
+    post:
+      operationId: createOrder
+      tags: [Checkout]
+      security:
+        - SessionBearer: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Order created and inventory reserved
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateOrderResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/integrations/{channel}/products:
     post:
       operationId: publishProduct
@@ -92,6 +202,10 @@ paths:
           $ref: '#/components/responses/ProviderError'
 components:
   securitySchemes:
+    SessionBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: session
     AdminSession:
       type: http
       scheme: bearer
@@ -202,6 +316,115 @@ components:
         currency:
           type: string
           enum: [BRL]
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+    LoginResponse:
+      type: object
+      required: [token, expiresAt, user]
+      properties:
+        token:
+          type: string
+        expiresAt:
+          type: string
+          format: date-time
+        user:
+          $ref: '#/components/schemas/UserSummary'
+    SessionResponse:
+      $ref: '#/components/schemas/UserSummary'
+    UserSummary:
+      type: object
+      required: [id, email, role, customerId]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        name:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [CUSTOMER, OPERATOR, ADMIN]
+        customerId:
+          type: string
+          nullable: true
+    CartItemRequest:
+      type: object
+      additionalProperties: false
+      required: [variantId, quantity]
+      properties:
+        variantId:
+          type: string
+        quantity:
+          type: integer
+          minimum: 1
+          maximum: 99
+    CartResponse:
+      type: object
+      required: [cartId, items]
+      properties:
+        cartId:
+          type: string
+          nullable: true
+        items:
+          type: array
+          items:
+            type: object
+            required: [variantId, quantity, name, variantName, unitPrice]
+            properties:
+              variantId:
+                type: string
+              quantity:
+                type: integer
+              name:
+                type: string
+              variantName:
+                type: string
+              unitPrice:
+                type: number
+                minimum: 0
+    CreateOrderRequest:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        cartId:
+          type: string
+        addressId:
+          type: string
+        items:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: '#/components/schemas/CartItemRequest'
+    CreateOrderResponse:
+      type: object
+      required: [orderId, publicNumber, status, subtotalInCents, shippingTotalInCents, totalInCents]
+      properties:
+        orderId:
+          type: string
+        publicNumber:
+          type: string
+        status:
+          type: string
+          enum: [PENDING, PAYMENT_CONFIRMED, IN_PRODUCTION, READY_TO_SHIP, SHIPPED, DELIVERED, CANCELLED, REFUNDED]
+        subtotalInCents:
+          type: integer
+        shippingTotalInCents:
+          type: integer
+        totalInCents:
+          type: integer
     Error:
       type: object
       required: [code, message]
@@ -243,5 +466,11 @@ components:
         application/json:
           schema:
             $ref: '#/components/schemas/Error'
+    ServiceUnavailable:
+      description: Required persistence or provider is unavailable
+      content:
+        application/json:
+            schema:
+              $ref: '#/components/schemas/Error'
 security:
   - AdminSession: []

@@ -35,6 +35,21 @@ Categorias previstas:
 - Shopee;
 - e-mail e notificaÃ§Ãµes.
 
+### PersistÃªncia e contratos HTTP
+
+O banco local Ã© PostgreSQL e o schema versionado estÃ¡ em `prisma/schema.prisma`.
+Configure `DATABASE_URL` no ambiente (nunca no Git) e aplique as migrations antes
+de usar autenticaÃ§Ã£o, carrinho, checkout ou sincronizaÃ§Ã£o:
+
+```bash
+npm run db:generate
+npx prisma migrate deploy
+```
+
+As rotas server-side usam envelopes `{ data, requestId }` para sucesso e
+`{ error: { code, message, requestId } }` para falhas. OperaÃ§Ãµes de escrita exigem
+`Idempotency-Key`; o contrato completo estÃ¡ em [openapi.yaml](./openapi.yaml).
+
 ## Regras de Git
 
 - Branch padrÃ£o: `main`.
@@ -90,13 +105,13 @@ Usado por clientes e operaÃ§Ã£o. Deve possuir backups, monitoramento, controle d
 
 ## Pagamento e frete
 
-Consulte [INTEGRATIONS.md](./INTEGRATIONS.md). As variáveis de provedores são opcionais e devem ser configuradas apenas no ambiente, nunca commitadas.
+Consulte [INTEGRATIONS.md](./INTEGRATIONS.md). As variï¿½veis de provedores sï¿½o opcionais e devem ser configuradas apenas no ambiente, nunca commitadas.
 
 ## Testes automatizados (issue #12)
 
-`npm test` executa Jest em `tests/` com configuração `jest.config.js`; não depende de PostgreSQL, APIs ou variáveis secretas. A cobertura é de comportamento, não de mera presença: configuração exige provedor e credencial, clientes sem configuração falham com código explícito, sincronização redige segredos, deduplica chaves e calcula backoff, e o catálogo valida preço/formatação.
+`npm test` executa Jest em `tests/` com configuraï¿½ï¿½o `jest.config.js`; nï¿½o depende de PostgreSQL, APIs ou variï¿½veis secretas. A cobertura ï¿½ de comportamento, nï¿½o de mera presenï¿½a: configuraï¿½ï¿½o exige provedor e credencial, clientes sem configuraï¿½ï¿½o falham com cï¿½digo explï¿½cito, sincronizaï¿½ï¿½o redige segredos, deduplica chaves e calcula backoff, e o catï¿½logo valida preï¿½o/formataï¿½ï¿½o.
 
-Cypress não foi instalado porque este repositório não possui servidor externo permanente nem fluxo E2E isolado configurado. `npm run e2e` informa essa limitação e retorna sucesso apenas como comando documental; portanto não deve ser apresentado como teste executado. O cenário manual recomendado é: `npm run dev` ? `/catalogo` ? abrir `/carrinho` ? “Simular item no carrinho” ? verificar total e navegação para checkout.
+Cypress nï¿½o foi instalado porque este repositï¿½rio nï¿½o possui servidor externo permanente nem fluxo E2E isolado configurado. `npm run e2e` informa essa limitaï¿½ï¿½o e retorna sucesso apenas como comando documental; portanto nï¿½o deve ser apresentado como teste executado. O cenï¿½rio manual recomendado ï¿½: `npm run dev` ? `/catalogo` ? abrir `/carrinho` ? ï¿½Simular item no carrinhoï¿½ ? verificar total e navegaï¿½ï¿½o para checkout.
 
 ## Deploy e operaÃ§Ã£o
 
