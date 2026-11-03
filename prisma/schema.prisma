@@ -164,6 +164,8 @@ model Product {
   slug                  String             @unique
   name                  String
   description           String
+  category              String
+  section               String?
   status                ProductStatus      @default(DRAFT)
   isCustomizable        Boolean            @default(false)
   customizationOptions  Json?

@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
+import { Prisma } from "@prisma/client";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ContractError, failure, isRecord, readJson } from "@/lib/contracts/http";
@@ -32,6 +33,7 @@ function getServerShippingTotalInCents(): number {
 export async function POST(request: Request) {
   const idempotencyKey = request.headers.get("Idempotency-Key")?.trim();
   if (!idempotencyKey || idempotencyKey.length > 200) return failure(400, "BAD_REQUEST", "Idempotency-Key header is required.");
+  let reservationCreated = false;
   try {
     const user = await getAuthenticatedUser(request);
     if (!user?.customer) return failure(401, "UNAUTHORIZED", "A customer session is required.");
@@ -41,10 +43,33 @@ export async function POST(request: Request) {
     const existing = await db.idempotencyRecord.findUnique({ where: { scope_key: { scope: "checkout:create-order", key: idempotencyKey } } });
     if (existing) {
       if (existing.requestHash !== requestHash) return failure(409, "CONFLICT", "Idempotency-Key was already used with a different request.");
+      if (existing.statusCode === 0) return failure(409, "CONFLICT", "An order with this Idempotency-Key is already being created.");
       return Response.json({ data: existing.responseJson, requestId: crypto.randomUUID() }, { status: existing.statusCode });
     }
+    try {
+      await db.idempotencyRecord.create({
+        data: {
+          scope: "checkout:create-order",
+          key: idempotencyKey,
+          requestHash,
+          statusCode: 0,
+          responseJson: {},
+          expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
+        },
+      });
+      reservationCreated = true;
+    } catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
+      const concurrent = await db.idempotencyRecord.findUnique({ where: { scope_key: { scope: "checkout:create-order", key: idempotencyKey } } });
+      if (!concurrent || concurrent.requestHash !== requestHash) return failure(409, "CONFLICT", "Idempotency-Key was already used with a different request.");
+      if (concurrent.statusCode === 0) return failure(409, "CONFLICT", "An order with this Idempotency-Key is already being created.");
+      return Response.json({ data: concurrent.responseJson, requestId: crypto.randomUUID() }, { status: concurrent.statusCode });
+    }
     const result = await db.$transaction(async (tx) => {
-      const variants = await tx.productVariant.findMany({ where: { id: { in: body.items.map((item) => item.variantId) }, isActive: true }, include: { product: true, inventory: true } });
+      const variants = await tx.productVariant.findMany({
+        where: { id: { in: body.items.map((item) => item.variantId) }, isActive: true, product: { status: "ACTIVE" } },
+        include: { product: true, inventory: true },
+      });
       if (variants.length !== body.items.length) throw new ContractError("NOT_FOUND", "One or more product variants were not found.");
       const address = await tx.address.findFirst({ where: { id: body.addressId, customerId: user.customer!.id } });
       if (!address) throw new ContractError("NOT_FOUND", "Address does not belong to the authenticated customer.");
@@ -76,9 +101,20 @@ export async function POST(request: Request) {
       if (body.cartId) await tx.cart.update({ where: { id: body.cartId }, data: { status: "CONVERTED" } });
       return { orderId: order.id, publicNumber: order.publicNumber, status: order.status, subtotalInCents, shippingTotalInCents, totalInCents };
     });
-    await db.idempotencyRecord.create({ data: { scope: "checkout:create-order", key: idempotencyKey, requestHash, statusCode: 201, responseJson: result, expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000) } });
+    await db.idempotencyRecord.update({
+      where: { scope_key: { scope: "checkout:create-order", key: idempotencyKey } },
+      data: { statusCode: 201, responseJson: result },
+    });
+    reservationCreated = false;
     return Response.json({ data: result, requestId: crypto.randomUUID() }, { status: 201 });
   } catch (error) {
+    if (reservationCreated) {
+      try {
+        await db.idempotencyRecord.deleteMany({ where: { scope: "checkout:create-order", key: idempotencyKey } });
+      } catch {
+        console.error("Failed to release checkout idempotency reservation.");
+      }
+    }
     if (error instanceof ContractError) return failure(error.code === "NOT_FOUND" ? 404 : error.code === "CONFLICT" ? 409 : error.code === "SERVICE_UNAVAILABLE" ? 503 : 400, error.code, error.message, error.details);
     return failure(503, "SERVICE_UNAVAILABLE", "Checkout persistence is unavailable.");
   }

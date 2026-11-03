@@ -1,3 +1,62 @@
-import Image from "next/image"; import Link from "next/link"; import type {Product} from "@/lib/products"; import {formatPrice} from "@/lib/products";
-export function RatingStars({rating,reviewCount}:{rating:number;reviewCount:number}){return <div className="flex items-center gap-2 text-sm" aria-label={`${rating} de 5 estrelas; ${reviewCount} avaliações demonstrativas`}><span className="text-[var(--gold)]" aria-hidden="true">★★★★★</span><span>{rating.toFixed(1)} ({reviewCount} demonstrativas)</span></div>}
-export function ProductCard({product}:{product:Product}){return <article className="flex flex-col rounded-3xl border border-[var(--brown)]/10 bg-white/60 p-4"><Link href={`/produto/${product.slug}`} className="group"><div className="relative flex h-52 items-center justify-center overflow-hidden rounded-2xl bg-[var(--blue)]/10 text-7xl transition-transform group-hover:scale-[1.02]" aria-label={`Imagem demonstrativa de ${product.name}`}>{product.image?<Image src={product.image} alt={`Imagem de ${product.name}`} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" className="object-cover"/>:product.emoji}{product.badge&&<span className="absolute left-3 top-3 rounded-full bg-[var(--gold)] px-3 py-1 text-xs font-bold text-[var(--brown)]">{product.badge}</span>}</div><p className="mt-4 text-xs font-bold uppercase tracking-widest text-[var(--gold)]">{product.category}</p><h2 className="mt-2 text-xl font-bold">{product.name}</h2><p className="mt-2 text-sm text-[var(--brown-soft)]">{product.description}</p></Link><div className="mt-4"><RatingStars rating={product.rating} reviewCount={product.reviewCount}/><strong className="mt-3 block text-lg">{formatPrice(product.price)}</strong><p className="text-xs text-[var(--brown-soft)]">ou 3x de {formatPrice(product.price/3)} sem juros (informativo)</p></div><Link href={`/produto/${product.slug}`} className="mt-4 rounded-full bg-[var(--brown)] px-4 py-3 text-center text-sm font-bold text-[var(--cream)]">Ver produto</Link></article>}
+import Image from "next/image";
+import Link from "next/link";
+import type { Product } from "@/lib/products";
+import { formatPrice } from "@/lib/products";
+
+export function RatingStars({
+  rating,
+  reviewCount,
+}: {
+  rating: number;
+  reviewCount: number;
+}) {
+  return (
+    <div
+      className="flex items-center justify-center gap-1 text-xs text-[#d7d4d1]"
+      aria-label={`${rating} de 5 estrelas; ${reviewCount} avaliações demonstrativas`}
+    >
+      <span aria-hidden="true">★★★★★</span>
+      <span>({reviewCount})</span>
+    </div>
+  );
+}
+
+export function ProductCard({ product }: { product: Product }) {
+  return (
+    <article className="group flex flex-col">
+      <Link href={`/produto/${product.slug}`} className="block">
+        <div className="relative aspect-square overflow-hidden rounded-xl bg-[#f0e9e1]">
+          {product.image ? (
+            <Image
+              src={product.image}
+              alt={`Imagem de ${product.name}`}
+              fill
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+              className="object-cover transition duration-500 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center text-7xl" aria-label={`Imagem demonstrativa de ${product.name}`}>
+              {product.emoji}
+            </div>
+          )}
+          {product.badge && (
+            <span className="absolute left-3 top-3 rounded bg-[#cdbdaf] px-2 py-1 text-xs font-bold text-white">
+              {product.badge}
+            </span>
+          )}
+        </div>
+        <p className="mt-4 text-center text-xs font-bold uppercase tracking-widest text-[var(--gold)]">{product.category}</p>
+        <h2 className="mt-2 min-h-12 text-center text-base font-medium leading-tight">{product.name}</h2>
+        <RatingStars rating={product.rating} reviewCount={product.reviewCount} />
+        <strong className="mt-3 block text-center text-xl text-[#b8a294]">{formatPrice(product.price)}</strong>
+        <p className="mt-1 text-center text-xs text-[var(--brown-soft)]">até 3x de {formatPrice(product.price / 3)} sem juros</p>
+      </Link>
+      <Link
+        href={`/produto/${product.slug}`}
+        className="mt-5 block rounded-md bg-[#c7b3a5] px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-[var(--brown)]"
+      >
+        Mais detalhes
+      </Link>
+    </article>
+  );
+}

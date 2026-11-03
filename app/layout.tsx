@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Gueton Personalizados",
-  description: "Presentes personalizados feitos para tornar cada momento especial.",
+  description: "Produtos personalizados para pessoas, empresas e instituições.",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

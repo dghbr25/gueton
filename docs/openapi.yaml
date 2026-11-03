@@ -13,10 +13,74 @@ tags:
   - name: Authentication
   - name: Cart
   - name: Checkout
+  - name: Administration
   - name: Products
   - name: Stock
   - name: Orders
 paths:
+  /api/admin/products:
+    get:
+      operationId: listAdminProducts
+      tags: [Administration]
+      summary: List persisted products and inventory
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Persisted products
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProductListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      operationId: createAdminProduct
+      tags: [Administration]
+      summary: Create a product, variant, images and initial inventory
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminProductRequest'
+      responses:
+        '201':
+          description: Product created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProductResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/admin/products/{id}:
+    delete:
+      operationId: discontinueAdminProduct
+      tags: [Administration]
+      summary: Discontinue a product without deleting order history
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Product discontinued
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/auth/login:
     post:
       operationId: createSession
@@ -95,6 +159,49 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+  /api/customer/addresses:
+    get:
+      operationId: listCustomerAddresses
+      tags: [Customer]
+      summary: List addresses belonging to the authenticated customer
+      security:
+        - SessionBearer: []
+      responses:
+        '200':
+          description: Customer addresses
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      operationId: createCustomerAddress
+      tags: [Customer]
+      summary: Create an address for the authenticated customer
+      security:
+        - SessionBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+      responses:
+        '201':
+          description: Address created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddressResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
   /api/checkout/orders:
     post:
       operationId: createOrder
@@ -393,6 +500,85 @@ components:
               unitPrice:
                 type: number
                 minimum: 0
+    AddressRequest:
+      type: object
+      additionalProperties: false
+      required: [recipient, line1, number, district, city, state, postalCode]
+      properties:
+        label:
+          type: string
+          maxLength: 40
+        recipient:
+          type: string
+          maxLength: 120
+        line1:
+          type: string
+          maxLength: 160
+        line2:
+          type: string
+          maxLength: 160
+        number:
+          type: string
+          maxLength: 20
+        district:
+          type: string
+          maxLength: 100
+        city:
+          type: string
+          maxLength: 100
+        state:
+          type: string
+          minLength: 2
+          maxLength: 2
+        postalCode:
+          type: string
+          maxLength: 20
+        country:
+          type: string
+          minLength: 2
+          maxLength: 2
+    AddressResponse:
+      type: object
+      required: [address]
+      properties:
+        address:
+          $ref: '#/components/schemas/Address'
+    AddressListResponse:
+      type: object
+      required: [addresses]
+      properties:
+        addresses:
+          type: array
+          items:
+            $ref: '#/components/schemas/Address'
+    Address:
+      type: object
+      required: [id, recipient, line1, number, district, city, state, postalCode, country]
+      properties:
+        id:
+          type: string
+        label:
+          type: string
+          nullable: true
+        recipient:
+          type: string
+        line1:
+          type: string
+        line2:
+          type: string
+          nullable: true
+        number:
+          type: string
+        district:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        postalCode:
+          type: string
+        country:
+          type: string
     CreateOrderRequest:
       type: object
       additionalProperties: false
@@ -421,6 +607,81 @@ components:
           enum: [PENDING, PAYMENT_CONFIRMED, IN_PRODUCTION, READY_TO_SHIP, SHIPPED, DELIVERED, CANCELLED, REFUNDED]
         subtotalInCents:
           type: integer
+    AdminProductRequest:
+      type: object
+      additionalProperties: false
+      required: [slug, name, description, category, sku, priceInCents, quantity]
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        section:
+          type: string
+        sku:
+          type: string
+        priceInCents:
+          type: integer
+          minimum: 1
+        quantity:
+          type: integer
+          minimum: 0
+        productionDays:
+          type: integer
+          minimum: 0
+        imageUrls:
+          type: array
+          items:
+            type: string
+            format: uri-reference
+    AdminProductResponse:
+      type: object
+      required: [id, slug, name, variantId]
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        name:
+          type: string
+        variantId:
+          type: string
+    AdminProductListResponse:
+      type: array
+      items:
+        type: object
+        required: [id, slug, name, description, category, status, images, variants]
+        properties:
+          id:
+            type: string
+          slug:
+            type: string
+          name:
+            type: string
+          description:
+            type: string
+          category:
+            type: string
+          section:
+            type: string
+            nullable: true
+          status:
+            type: string
+          productionDays:
+            type: integer
+            nullable: true
+          images:
+            type: array
+            items:
+              type: object
+          variants:
+            type: array
+            items:
+              type: object
         shippingTotalInCents:
           type: integer
         totalInCents:

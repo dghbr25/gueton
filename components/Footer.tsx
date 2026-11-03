@@ -3,8 +3,8 @@ import Image from "next/image";
 
 export function Footer() {
   return (
-    <footer id="contato" className="bg-[var(--brown)] px-6 py-12 text-[var(--cream)] sm:px-10">
-      <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="bg-[var(--brown)] px-6 py-12 text-[var(--cream)] sm:px-10">
+      <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <Link href="/" className="inline-flex items-center gap-3" aria-label="Gueton, início">
             <Image src="/gueton/logo.png" alt="Gueton" width={64} height={64} className="h-16 w-16 rounded-full object-cover" />
@@ -22,14 +22,36 @@ export function Footer() {
         </div>
         <div>
           <h2 className="font-bold">Atendimento</h2>
-          <p className="mt-3 text-sm leading-6 text-[var(--cream)]/75">Fale com a gente pelas redes da marca. Estamos aqui para ajudar.</p>
+          <div className="mt-3 grid gap-2 text-sm leading-6 text-[var(--cream)]/75">
+            <p>Segunda a sexta, 9h às 18h</p>
+            <p>Sábado, 9h às 12h</p>
+            <a href="mailto:guetonpersonalizados@gmail.com" className="underline underline-offset-4">guetonpersonalizados@gmail.com</a>
+            <a href="https://wa.me/5521966377435" target="_blank" rel="noreferrer" className="underline underline-offset-4">Falar pelo WhatsApp</a>
+          </div>
         </div>
         <div>
-          <h2 className="font-bold">Compra segura</h2>
-          <p className="mt-3 text-sm leading-6 text-[var(--cream)]/75">Pagamento e entrega exibidos de forma demonstrativa. Nenhuma transação é processada neste site.</p>
+          <h2 className="font-bold">Informações</h2>
+          <div className="mt-3 grid gap-2 text-sm text-[var(--cream)]/75">
+            <Link href="/#sobre">Sobre a Gueton</Link>
+            <Link href="/#contato">Formas de pagamento</Link>
+            <Link href="/#contato">Envios e entregas</Link>
+            <Link href="/#contato">Privacidade e termos</Link>
+          </div>
+        </div>
+        <div>
+          <h2 className="font-bold">Desenvolvimento</h2>
+          <p className="mt-3 text-sm leading-6 text-[var(--cream)]/75">E-commerce desenvolvido para a Gueton com foco em experiência, acessibilidade e evolução contínua.</p>
         </div>
       </div>
-      <div className="mx-auto mt-10 max-w-6xl border-t border-white/15 pt-5 text-xs text-[var(--cream)]/60">Gueton Personalizados — conteúdo demonstrativo, sem CNPJ ou endereço comercial informado.</div>
+      <div className="mx-auto mt-10 flex max-w-6xl flex-col gap-2 border-t border-white/15 pt-5 text-xs text-[var(--cream)]/60 sm:flex-row sm:items-center sm:justify-between">
+        <span>Gueton Personalizados — produtos personalizados para pessoas, empresas e instituições.</span>
+        <span>
+          Desenvolvimento:{" "}
+          <a href="https://dgh.app.br" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-4 hover:text-white">
+            dgh.app.br
+          </a>
+        </span>
+      </div>
     </footer>
   );
 }

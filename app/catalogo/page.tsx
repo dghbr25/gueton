@@ -11,12 +11,22 @@ export const instant = false;
 const categoryBanners: Record<string, { src: string; alt: string; aspect: string }> = {
   personalizados: {
     src: "/gueton/marketing/gueton-banner-desktop-wide.png",
-    alt: "Produtos personalizados e papelaria artesanal Gueton",
+    alt: "Produtos personalizados Gueton",
     aspect: "aspect-[1624/184]",
   },
   kits: {
     src: "/gueton/marketing/gueton-banner-mobile-card.png",
     alt: "Kits de presentes personalizados Gueton",
+    aspect: "aspect-[537/268]",
+  },
+  "personalizados em 3d": {
+    src: "/gueton/products/garrafas/garrafa-03.png",
+    alt: "Produto personalizado apresentado pela Gueton",
+    aspect: "aspect-[537/268]",
+  },
+  "empresas e igrejas": {
+    src: "/gueton/products/canecas/caneca-12.png",
+    alt: "Caneca personalizada para projetos corporativos e institucionais",
     aspect: "aspect-[537/268]",
   },
 };
@@ -50,7 +60,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
     if (sort === "avaliacao") return b.rating - a.rating;
     return 0;
   });
-  const filters = ["Todos", "Presentes", "Personalizados", "Kits", "Canecas e Garrafas"];
+  const filters = ["Todos", "Presentes", "Personalizados", "Personalizados em 3D", "Empresas e Igrejas", "Kits", "Canecas e Garrafas"];
   const filterHref = (filter: string) => {
     const params = new URLSearchParams();
     if (filter !== "Todos") params.set("categoria", filter);
@@ -112,7 +122,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
           {query && <p>Busca por <strong>&quot;{q}&quot;</strong></p>}
         </div>
         {shown.length > 0 ? (
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {shown.map((product) => <ProductCard key={product.slug} product={product} />)}
           </div>
         ) : (

@@ -4,6 +4,8 @@ import Image from "next/image";
 const categories = [
   "Presentes",
   "Personalizados",
+  "Personalizados em 3D",
+  "Empresas e Igrejas",
   "Kits",
   "Canecas e Garrafas",
   "Papelaria",
@@ -11,7 +13,7 @@ const categories = [
   "Mais vendidos",
 ];
 
-export function Header() {
+export function Header({ showHero = true }: { showHero?: boolean }) {
   return (
     <>
       <div className="bg-[var(--blue)] px-4 py-2 text-center text-xs font-bold tracking-wide text-[var(--cream)]">
@@ -40,6 +42,7 @@ export function Header() {
             <nav aria-label="Navegação principal" className="hidden gap-6 text-sm font-medium lg:flex">
               <Link href="/catalogo">Catálogo</Link>
               <Link href="/#sobre">Sobre</Link>
+              <Link href="/#empresas">Empresas e igrejas</Link>
               <Link href="/#contato">Contato</Link>
             </nav>
             <div className="flex items-center gap-2 text-sm">
@@ -84,7 +87,7 @@ export function Header() {
               </Link>
             ))}
           </nav>
-          <div className="mt-6 overflow-hidden rounded-[2rem]">
+          {showHero && <div className="mt-6 overflow-hidden rounded-[2rem]">
             <Image
               src="/gueton/marketing/gueton-banner-desktop-hero.png"
               alt="Presentes personalizados Gueton feitos com significado"
@@ -103,7 +106,7 @@ export function Header() {
               sizes="100vw"
               className="h-auto w-full lg:hidden"
             />
-          </div>
+          </div>}
         </div>
       </header>
     </>

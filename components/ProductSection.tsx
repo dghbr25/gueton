@@ -7,7 +7,7 @@ export function ProductSection({ title, eyebrow, products }: { title: string; ey
       <div className="mx-auto max-w-6xl">
         <p className="text-sm font-bold uppercase tracking-[.2em] text-[var(--gold)]">{eyebrow}</p>
         <h2 className="mt-3 text-3xl font-bold">{title}</h2>
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((product) => <ProductCard key={product.slug} product={product} />)}
         </div>
       </div>

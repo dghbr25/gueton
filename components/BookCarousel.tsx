@@ -1,50 +1,43 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 const books = [
   {
-    src: "/gueton/marketing/gueton-carrossel-artesanato-01.png",
-    alt: "Cadernos artesanais em tons creme, dourado e marrom",
-    title: "Cadernos feitos à mão",
-    description: "Texturas naturais e acabamento artesanal para escrever novos capítulos.",
-  },
-  {
-    src: "/gueton/marketing/gueton-carrossel-artesanato-02.png",
-    alt: "Caixa de presente artesanal com laço e papelaria",
+    src: "/gueton/products/canecas/caneca-01.png",
+    alt: "Caneca personalizada Gueton",
     title: "Presentes com significado",
-    description: "Kits afetivos preparados para transformar momentos em lembranças.",
+    description: "Produtos personalizados para transformar momentos em lembranças.",
   },
   {
-    src: "/gueton/marketing/gueton-carrossel-artesanato-03.png",
-    alt: "Caderno artesanal de couro com lápis sobre papel texturizado",
+    src: "/gueton/products/garrafas/garrafa-01.png",
+    alt: "Garrafa personalizada Gueton",
+    title: "Personalize cada detalhe",
+    description: "Nome, mensagem e arte pensados para deixar cada peça com a sua identidade.",
+  },
+  {
+    src: "/gueton/products/canecas/caneca-06.png",
+    alt: "Caneca com personalização afetiva",
     title: "Detalhes que permanecem",
-    description: "Materiais selecionados e cuidado em cada costura e acabamento.",
+    description: "Peças produzidas de acordo com cada projeto, com cuidado em cada etapa.",
   },
   {
-    src: "/gueton/marketing/gueton-artesanato-04.png",
-    alt: "Cadernos artesanais e materiais naturais em uma composição dourada",
-    title: "Inspiração para criar",
-    description: "Papelaria que combina beleza, funcionalidade e personalidade.",
+    src: "/gueton/products/garrafas/garrafa-03.png",
+    alt: "Garrafa com estampa personalizada",
+    title: "Para pessoas e projetos",
+    description: "Soluções personalizadas para presentes, empresas, escolas e instituições.",
   },
   {
-    src: "/gueton/marketing/gueton-artesanato-05.png",
-    alt: "Pessoa costurando um caderno artesanal",
-    title: "Feito à mão",
-    description: "O valor do trabalho manual aparece em cada detalhe da Gueton.",
+    src: "/gueton/products/canecas/caneca-12.png",
+    alt: "Caneca personalizada para presentear",
+    title: "Ideias que viram produtos",
+    description: "Conte o que você imaginou e vamos construir uma personalização com significado.",
   },
 ];
 
 export function BookCarousel() {
   const [active, setActive] = useState(0);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActive((current) => (current + 1) % books.length);
-    }, 5_000);
-    return () => window.clearInterval(timer);
-  }, []);
 
   const current = books[active];
 
@@ -53,7 +46,7 @@ export function BookCarousel() {
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-6 py-16 sm:px-10" aria-label="Coleção de papelaria">
+    <section className="mx-auto max-w-6xl px-6 py-16 sm:px-10" aria-label="Soluções personalizadas">
       <div className="grid gap-8 overflow-hidden rounded-[2rem] bg-[#f7ead8] p-5 sm:p-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
         <div className="relative overflow-hidden rounded-[1.5rem] bg-white">
           <Image
@@ -82,7 +75,7 @@ export function BookCarousel() {
           </button>
         </div>
         <div>
-          <p className="text-sm font-bold uppercase tracking-[.2em] text-[var(--gold)]">Papelaria artesanal</p>
+          <p className="text-sm font-bold uppercase tracking-[.2em] text-[var(--gold)]">Personalizados Gueton</p>
           <h2 className="mt-4 text-4xl font-bold">{current.title}</h2>
           <p className="mt-4 max-w-md text-lg leading-8 text-[var(--brown-soft)]">{current.description}</p>
           <a

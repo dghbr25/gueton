@@ -1,0 +1,49 @@
+import { ContractError, isRecord } from "@/lib/contracts/http";
+
+export type ProductInput = {
+  slug: string;
+  name: string;
+  description: string;
+  category: string;
+  section?: string;
+  sku: string;
+  priceInCents: number;
+  quantity: number;
+  productionDays?: number;
+  imageUrls: string[];
+};
+
+function text(value: unknown, field: string): string {
+  if (typeof value !== "string" || !value.trim()) throw new ContractError("BAD_REQUEST", `${field} is required.`);
+  return value.trim();
+}
+
+function imageUrls(value: unknown): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) throw new ContractError("BAD_REQUEST", "imageUrls must be an array of strings.");
+  const urls = value.map((item) => item.trim()).filter(Boolean);
+  if (urls.some((url) => !(url.startsWith("/gueton/") || url.startsWith("https://")))) throw new ContractError("BAD_REQUEST", "Images must use /gueton/ paths or HTTPS URLs.");
+  return urls;
+}
+
+export function parseProductInput(value: unknown): ProductInput {
+  if (!isRecord(value)) throw new ContractError("BAD_REQUEST", "Product body must be an object.");
+  const priceInCents = value.priceInCents;
+  const quantity = value.quantity;
+  if (!Number.isInteger(priceInCents) || Number(priceInCents) <= 0) throw new ContractError("BAD_REQUEST", "priceInCents must be a positive integer.");
+  if (!Number.isInteger(quantity) || Number(quantity) < 0) throw new ContractError("BAD_REQUEST", "quantity must be a non-negative integer.");
+  const productionDays = value.productionDays === undefined ? undefined : value.productionDays;
+  if (productionDays !== undefined && (!Number.isInteger(productionDays) || Number(productionDays) < 0)) throw new ContractError("BAD_REQUEST", "productionDays must be a non-negative integer.");
+  return {
+    slug: text(value.slug, "slug").toLowerCase(),
+    name: text(value.name, "name"),
+    description: text(value.description, "description"),
+    category: text(value.category, "category"),
+    sku: text(value.sku, "sku").toUpperCase(),
+    priceInCents: Number(priceInCents),
+    quantity: Number(quantity),
+    ...(typeof value.section === "string" && value.section.trim() ? { section: value.section.trim() } : {}),
+    ...(productionDays === undefined ? {} : { productionDays: Number(productionDays) }),
+    imageUrls: imageUrls(value.imageUrls),
+  };
+}

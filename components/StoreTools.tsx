@@ -49,11 +49,9 @@ export function WelcomeCoupon() {
 }
 
 export function WhatsAppButton() {
-  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+  const number = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "5521966377435";
   const message = process.env.NEXT_PUBLIC_WHATSAPP_MESSAGE || "Olá! Quero conhecer a Gueton.";
-  const href = number
-     ? `https://wa.me/${number}?text=${encodeURIComponent(message)}`
-    : `https://wa.me/text=${encodeURIComponent(message)}`;
+  const href = `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
   return (
     <a
@@ -62,7 +60,7 @@ export function WhatsAppButton() {
       target="_blank"
       rel="noreferrer"
       aria-label="Falar com a Gueton pelo WhatsApp"
-      title={number ? "Falar com a Gueton pelo WhatsApp" : "Configure o número da loja para abrir o contato direto"}
+      title="Falar com a Gueton pelo WhatsApp"
     >
       <span aria-hidden="true">◉</span>
       Falar no WhatsApp
