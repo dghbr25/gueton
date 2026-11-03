@@ -122,6 +122,7 @@ model User {
   approvedFiles CustomizationFile[] @relation("FileApprover")
   uploadedFiles CustomizationFile[] @relation("FileUploader")
   workflowsUpdated ProductionWorkflow[] @relation("WorkflowUpdater")
+  auditLogs      AdminAuditLog[]
 }
 
 model Customer {
@@ -130,6 +131,7 @@ model Customer {
   name        String
   email       String
   phone       String?
+  isActive    Boolean   @default(true)
   user        User?     @relation(fields: [userId], references: [id])
   addresses   Address[]
   orders      Order[]
@@ -137,6 +139,19 @@ model Customer {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   @@index([email])
+}
+
+model AdminAuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  actor      User     @relation(fields: [actorId], references: [id])
+  @@index([entityType, entityId, createdAt])
+  @@index([actorId, createdAt])
 }
 
 model Address {

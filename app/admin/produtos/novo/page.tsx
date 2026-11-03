@@ -14,7 +14,7 @@ export default function NovoProduto() {
     const imageUrls = String(form.get("imageUrls") ?? "").split("\n").map((value) => value.trim()).filter(Boolean);
     const response = await fetch("/api/admin/products", {
       method: "POST",
-      headers: { "Content-Type": "application/json", ...(typeof window !== "undefined" && localStorage.getItem("gueton_session_token") ? { Authorization: `Bearer ${localStorage.getItem("gueton_session_token")}` } : {}) },
+      headers: { "Content-Type": "application/json", ...(typeof window !== "undefined" && localStorage.getItem("gueton-session-token") ? { Authorization: `Bearer ${localStorage.getItem("gueton-session-token")}` } : {}) },
       body: JSON.stringify({ slug: form.get("slug"), name: form.get("name"), description: form.get("description"), category: form.get("category"), section: form.get("section"), sku: form.get("sku"), priceInCents: Math.round(Number(form.get("price")) * 100), quantity: Number(form.get("quantity")), productionDays: Number(form.get("productionDays")), imageUrls }),
     });
     const payload = await response.json().catch(() => null);

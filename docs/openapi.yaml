@@ -62,6 +62,37 @@ paths:
         '503':
           $ref: '#/components/responses/ServiceUnavailable'
   /api/admin/products/{id}:
+    patch:
+      operationId: updateAdminProduct
+      tags: [Administration]
+      summary: Update editable product fields
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminProductUpdateRequest'
+      responses:
+        '200':
+          description: Product updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProductUpdateResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
     delete:
       operationId: discontinueAdminProduct
       tags: [Administration]
@@ -77,6 +108,202 @@ paths:
       responses:
         '200':
           description: Product discontinued
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/admin/customers:
+    get:
+      operationId: listAdminCustomers
+      tags: [Administration]
+      summary: List customers
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Customers
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCustomerListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      operationId: createAdminCustomer
+      tags: [Administration]
+      summary: Create a customer
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCustomerRequest'
+      responses:
+        '201':
+          description: Customer created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/admin/customers/{id}:
+    patch:
+      operationId: updateAdminCustomer
+      tags: [Administration]
+      summary: Update or reactivate a customer
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCustomerUpdateRequest'
+      responses:
+        '200':
+          description: Customer updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCustomerResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/admin/orders:
+    get:
+      operationId: listAdminOrders
+      tags: [Orders]
+      summary: List persisted orders for operations
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Orders
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminOrderListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/admin/inventory:
+    get:
+      operationId: listAdminInventory
+      tags: [Stock]
+      summary: List persisted inventory availability
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Inventory
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminInventoryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    post:
+      operationId: createAdminInventoryMovement
+      tags: [Stock]
+      summary: Register an inbound inventory movement
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [variantId, quantity, type]
+              properties:
+                variantId: { type: string }
+                quantity: { type: integer, minimum: 1 }
+                type: { type: string, enum: [PURCHASE, ADJUSTMENT, RETURN] }
+                reason: { type: string }
+      responses:
+        '200':
+          description: Inventory updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+  /api/admin/orders/{id}:
+    patch:
+      operationId: updateAdminOrderStatus
+      tags: [Orders]
+      summary: Update an order status
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string }
+      responses:
+        '200':
+          description: Order updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '503':
+          $ref: '#/components/responses/ServiceUnavailable'
+    delete:
+      operationId: deactivateAdminCustomer
+      tags: [Administration]
+      summary: Deactivate a customer without deleting history
+      security:
+        - AdminSession: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Customer deactivated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCustomerResponse'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '503':
@@ -650,6 +877,93 @@ components:
           type: string
         variantId:
           type: string
+    AdminProductUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1 }
+        description: { type: string, minLength: 1 }
+        category: { type: string, minLength: 1 }
+        status: { type: string, enum: [ACTIVE, INACTIVE] }
+        productionDays: { type: integer, minimum: 0 }
+    AdminProductUpdateResponse:
+      type: object
+      required: [id, slug, name, status]
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        name: { type: string }
+        status: { type: string }
+    AdminCustomerRequest:
+      type: object
+      additionalProperties: false
+      required: [name, email]
+      properties:
+        name: { type: string, minLength: 1 }
+        email: { type: string, format: email }
+        phone: { type: string }
+        password: { type: string, minLength: 8 }
+    AdminCustomerUpdateRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1 }
+        email: { type: string, format: email }
+        phone: { type: [string, 'null'] }
+        isActive: { type: boolean }
+    AdminCustomerResponse:
+      type: object
+      required: [id, name, email, isActive, orderCount]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: [string, 'null'] }
+        isActive: { type: boolean }
+        orderCount: { type: integer, minimum: 0 }
+    AdminCustomerListResponse:
+      type: object
+      required: [customers]
+      properties:
+        customers:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminCustomerResponse'
+    AdminOrderListResponse:
+      type: object
+      required: [orders]
+      properties:
+        orders:
+          type: array
+          items:
+            type: object
+            required: [id, publicNumber, customerName, status, totalInCents, itemCount, paymentStatus, createdAt]
+            properties:
+              id: { type: string }
+              publicNumber: { type: string }
+              customerName: { type: string }
+              customerEmail: { type: string, format: email }
+              status: { type: string }
+              totalInCents: { type: integer, minimum: 0 }
+              itemCount: { type: integer, minimum: 0 }
+              paymentStatus: { type: string }
+              createdAt: { type: string, format: date-time }
+    AdminInventoryResponse:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [variantId, productName, sku, quantity, reserved, available]
+            properties:
+              variantId: { type: string }
+              productName: { type: string }
+              sku: { type: string }
+              quantity: { type: integer }
+              reserved: { type: integer }
+              available: { type: integer }
     AdminProductListResponse:
       type: array
       items:
