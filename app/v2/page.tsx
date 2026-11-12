@@ -87,7 +87,7 @@ export default function HomeV2() {
                 <article key={product.slug} className="group">
                   <Link href={`/produto/${product.slug}`} className="block">
                     <div className="relative aspect-square overflow-hidden rounded-xl bg-[#f0e9e1]">
-                      <Image src={product.image || "/gueton/logo.png"} alt={product.name} fill sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
+                      <Image src={product.image || "/1.svg"} alt={product.name} fill sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
                       {product.badge && <span className="absolute left-3 top-3 rounded bg-[#cdbdaf] px-2 py-1 text-xs font-bold text-white">{product.badge}</span>}
                     </div>
                     <h3 className="mt-4 min-h-12 text-center text-base font-medium leading-tight">{product.name}</h3>

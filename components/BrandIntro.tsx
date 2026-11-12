@@ -30,7 +30,7 @@ export function BrandIntro() {
     <div className="gueton-brand-intro fixed inset-0 z-[60] flex items-center justify-center bg-[var(--brown)] px-6" role="dialog" aria-label="Apresentação Gueton">
       <div className="text-center">
         <Image
-          src="/gueton/logo.png"
+          src="/1.svg"
           alt="Gueton Papelaria Artesanal"
           width={768}
           height={768}

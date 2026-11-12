@@ -30,21 +30,51 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const { id } = await context.params;
     const body = await readJson(request);
     if (!isRecord(body)) throw new ContractError("BAD_REQUEST", "Product update must be an object.");
-    const data: { name?: string; description?: string; category?: string; status?: "ACTIVE" | "INACTIVE"; productionDays?: number } = {};
+    const data: { name?: string; description?: string; category?: string; status?: "ACTIVE" | "INACTIVE" | "DISCONTINUED"; productionDays?: number } = {};
     for (const field of ["name", "description", "category"] as const) {
       if (body[field] !== undefined) {
         if (typeof body[field] !== "string" || !body[field].trim()) throw new ContractError("BAD_REQUEST", `${field} must be a non-empty string.`);
         data[field] = body[field].trim();
       }
     }
-    if (body.status !== undefined && (body.status !== "ACTIVE" && body.status !== "INACTIVE")) throw new ContractError("BAD_REQUEST", "status must be ACTIVE or INACTIVE.");
+    if (body.status !== undefined && (body.status !== "ACTIVE" && body.status !== "INACTIVE" && body.status !== "DISCONTINUED")) throw new ContractError("BAD_REQUEST", "status must be ACTIVE, INACTIVE, or DISCONTINUED.");
     if (body.status !== undefined) data.status = body.status;
     if (body.productionDays !== undefined) {
       if (typeof body.productionDays !== "number" || !Number.isInteger(body.productionDays) || body.productionDays < 0) throw new ContractError("BAD_REQUEST", "productionDays must be a non-negative integer.");
       data.productionDays = body.productionDays;
     }
+
+    const variantUpdates: { price?: number; quantity?: number } = {};
+    if (body.priceInCents !== undefined) {
+      if (typeof body.priceInCents !== "number" || !Number.isFinite(body.priceInCents) || body.priceInCents < 0) throw new ContractError("BAD_REQUEST", "priceInCents must be a non-negative number.");
+      variantUpdates.price = Number((body.priceInCents / 100).toFixed(2));
+    }
+    if (body.quantity !== undefined) {
+      if (typeof body.quantity !== "number" || !Number.isInteger(body.quantity) || body.quantity < 0) throw new ContractError("BAD_REQUEST", "quantity must be a non-negative integer.");
+      variantUpdates.quantity = body.quantity;
+    }
+
     const product = await db.product.update({ where: { id }, data });
-    await recordAdminAudit({ actorId: actor.id, action: "UPDATE", entityType: "Product", entityId: id, metadata: { fields: Object.keys(data).join(",") } });
+
+    if (Object.keys(variantUpdates).length > 0 || body.quantity !== undefined) {
+      const variant = await db.productVariant.findFirst({ where: { productId: id }, orderBy: { createdAt: "asc" } });
+      if (!variant) throw new ContractError("BAD_REQUEST", "Product has no variants to update.");
+
+      if (variantUpdates.price !== undefined) {
+        await db.productVariant.update({ where: { id: variant.id }, data: { price: variantUpdates.price } });
+      }
+
+      if (body.quantity !== undefined) {
+        const inventory = await db.inventory.upsert({
+          where: { variantId: variant.id },
+          create: { variantId: variant.id, quantity: variantUpdates.quantity ?? 0 },
+          update: { quantity: variantUpdates.quantity ?? 0 },
+        });
+        await recordAdminAudit({ actorId: actor.id, action: "UPDATE_INVENTORY", entityType: "ProductVariant", entityId: variant.id, metadata: { quantity: inventory.quantity } });
+      }
+    }
+
+    await recordAdminAudit({ actorId: actor.id, action: "UPDATE", entityType: "Product", entityId: id, metadata: { fields: Object.keys(data).concat(body.quantity !== undefined ? ["quantity"] : []).concat(body.priceInCents !== undefined ? ["priceInCents"] : []).join(",") } });
     return success({ id: product.id, slug: product.slug, name: product.name, status: product.status });
   } catch (error) {
     if (error instanceof ContractError) return failure(400, error.code, error.message, error.details);

@@ -7,7 +7,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 sm:grid-cols-2 lg:grid-cols-5">
         <div>
           <Link href="/" className="inline-flex items-center gap-3" aria-label="Gueton, início">
-            <Image src="/gueton/logo.png" alt="Gueton" width={64} height={64} className="h-16 w-16 rounded-full object-cover" />
+            <Image src="/1.svg" alt="Gueton" width={64} height={64} className="h-16 w-16 rounded-full object-cover" />
             <span className="font-bold tracking-[.18em]">GUETON</span>
           </Link>
           <p className="mt-3 text-sm leading-6 text-[var(--cream)]/70">Presentes que transformam histórias em detalhes para guardar.</p>
