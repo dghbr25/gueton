@@ -1,0 +1,40 @@
+{
+  "status": 200,
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/frete/layout,_N_T_/admin/frete/page,_N_T_/admin/frete"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/admin/frete/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49216,
+    "slots": {
+      "children": {
+        "hints": 49248,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49312,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/17c2c43e097955d6231eb2d5260a857e138da72b15982dbf42c8672bb23b80ef/$/admin/frete",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/frete/page"
+    },
+    "isFallback": false
+  }
+}

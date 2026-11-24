@@ -108,6 +108,12 @@ enum CartStatus {
   CONVERTED
   ABANDONED
 }
+enum NotificationStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED
+}
 
 model User {
   id           String       @id @default(cuid())
@@ -120,9 +126,11 @@ model User {
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   approvedFiles CustomizationFile[] @relation("FileApprover")
+  rejectedFiles CustomizationFile[] @relation("FileRejector")
   uploadedFiles CustomizationFile[] @relation("FileUploader")
   workflowsUpdated ProductionWorkflow[] @relation("WorkflowUpdater")
   auditLogs      AdminAuditLog[]
+  orderStatusChanges OrderStatusHistory[]
 }
 
 model Customer {
@@ -136,6 +144,7 @@ model Customer {
   addresses   Address[]
   orders      Order[]
   carts       Cart[]
+  notifications NotificationEvent[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   @@index([email])
@@ -180,6 +189,7 @@ model Product {
   name                  String
   description           String
   category              String
+  categoryId           String?
   section               String?
   status                ProductStatus      @default(DRAFT)
   isCustomizable        Boolean            @default(false)
@@ -187,11 +197,23 @@ model Product {
   productionDays        Int?
   variants              ProductVariant[]
   images                ProductImage[]
+  categoryRef          Category?           @relation(fields: [categoryId], references: [id])
   listings              ChannelListing[]
   orderItems            OrderItem[]
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
   @@index([status])
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String    @unique
+  slug      String    @unique
+  isActive  Boolean   @default(true)
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  @@index([isActive, name])
 }
 
 model ProductVariant {
@@ -286,6 +308,7 @@ model Order {
   customerId    String
   addressId     String?
   status        OrderStatus        @default(PENDING)
+  reservationExpiresAt DateTime?
   subtotal      Decimal            @db.Decimal(12, 2)
   shippingTotal Decimal            @db.Decimal(12, 2)
   total         Decimal            @db.Decimal(12, 2)
@@ -298,13 +321,28 @@ model Order {
   payments      Payment[]
   shipments     Shipment[]
   workflows     ProductionWorkflow[]
+  statusHistory OrderStatusHistory[]
   files         CustomizationFile[]
   cart          Cart?              @relation(fields: [cartId], references: [id])
+  notifications NotificationEvent[]
   createdAt     DateTime           @default(now())
   updatedAt     DateTime           @updatedAt
   @@unique([externalChannel, externalId])
   @@index([customerId, createdAt])
   @@index([status])
+}
+
+model OrderStatusHistory {
+  id        String      @id @default(cuid())
+  orderId   String
+  from      OrderStatus?
+  to        OrderStatus
+  reason    String?
+  actorId   String?
+  order     Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  actor     User?      @relation(fields: [actorId], references: [id])
+  createdAt DateTime   @default(now())
+  @@index([orderId, createdAt])
 }
 
 model Session {
@@ -397,11 +435,35 @@ model Shipment {
   trackingCode   String?
   shippingCost   Decimal?       @db.Decimal(12, 2)
   estimatedDays  Int?
+  shippingAddress Json?
+  trackingUrl    String?
   order          Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  trackingEvents TrackingEvent[]
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt
   @@index([orderId, status])
   @@unique([carrier, trackingCode])
+}
+
+model ShippingContract {
+  id            String   @id @default(cuid())
+  name          String
+  provider      String
+  isActive      Boolean  @default(false)
+  configuration Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  @@index([isActive])
+}
+
+model TrackingEvent {
+  id          String         @id @default(cuid())
+  shipmentId  String
+  status      ShipmentStatus
+  description String?
+  occurredAt  DateTime       @default(now())
+  shipment    Shipment      @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  @@index([shipmentId, occurredAt])
 }
 
 model ProductionWorkflow {
@@ -423,15 +485,19 @@ model CustomizationFile {
   orderItemId    String?
   uploadedById   String?
   approvedById   String?
+  rejectedById   String?
   version        Int                     @default(1)
   url            String
   fileName       String
   status         CustomizationFileStatus @default(UPLOADED)
   approvedAt     DateTime?
+  rejectedAt     DateTime?
+  reviewNote     String?
   order          Order                   @relation(fields: [orderId], references: [id], onDelete: Cascade)
   orderItem      OrderItem?              @relation(fields: [orderItemId], references: [id])
   uploadedBy     User?                   @relation("FileUploader", fields: [uploadedById], references: [id])
   approvedBy     User?                   @relation("FileApprover", fields: [approvedById], references: [id])
+  rejectedBy     User?                   @relation("FileRejector", fields: [rejectedById], references: [id])
   createdAt      DateTime                @default(now())
   @@unique([orderItemId, version])
   @@index([orderId, status])
@@ -466,4 +532,21 @@ model WebhookEvent {
   createdAt       DateTime        @default(now())
   @@unique([channelAccountId, providerEventId])
   @@index([status, createdAt])
+}
+
+model NotificationEvent {
+  id            String             @id @default(cuid())
+  type          String
+  orderId       String?
+  customerId    String?
+  payload       Json
+  status        NotificationStatus @default(PENDING)
+  attempts      Int                @default(0)
+  errorMessage  String?
+  processedAt   DateTime?
+  createdAt     DateTime           @default(now())
+  order         Order?             @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  customer      Customer?          @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  @@index([status, createdAt])
+  @@index([orderId, createdAt])
 }

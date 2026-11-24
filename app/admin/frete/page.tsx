@@ -1,0 +1,4 @@
+import { Header } from "@/components/Header";
+export default function FretePage() {
+  return <><Header /><main className="mx-auto max-w-4xl px-6 py-16"><p className="text-sm font-bold uppercase tracking-[.2em] text-[var(--gold)]">Operação</p><h1 className="mt-3 text-4xl font-bold">Frete e rastreamento</h1><p className="mt-4 max-w-2xl leading-7 text-[var(--brown-soft)]">Configure o contrato de cotação e registre serviço, preço, prazo, endereço e código de rastreamento pela API administrativa autenticada.</p><div className="mt-8 rounded-3xl border border-[var(--brown)]/10 bg-white/60 p-6"><p className="font-semibold">Nenhuma integração externa é chamada sem contrato ativo.</p><p className="mt-2 text-sm text-[var(--brown-soft)]">Use o painel operacional para atualizar eventos de acompanhamento.</p></div></main></>;
+}

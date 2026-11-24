@@ -1,0 +1,53 @@
+{
+  "last_reminder": 1793714288866,
+  "cached_at": 1793714272218,
+  "version": "6.19.3",
+  "cli_path": "/opt/gueton/node_modules/.bin/prisma",
+  "output": {
+    "product": "prisma",
+    "previous_version": "6.19.3",
+    "checkpoint_version": 4,
+    "local_timestamp_without_timezone": "2026-11-03T13:57:51Z",
+    "current_version": "8.0.0-rc.30",
+    "current_release_date": 1793712736,
+    "client_event_id": "e707333a-0129-4352-bdd0-6a5cb2ed7fe0",
+    "current_download_url": "https://github.com/prisma/prisma",
+    "package": "prisma",
+    "release_tag": "latest",
+    "install_command": "npm install --save-dev prisma",
+    "schema_providers": [
+      "postgresql"
+    ],
+    "schema_preview_features": [],
+    "schema_generators_providers": [
+      "prisma-client-js"
+    ],
+    "current_changelog_url": "https://github.com/prisma/prisma",
+    "outdated": true,
+    "project_website": "https://prisma.io",
+    "alerts": []
+  },
+  "product": "prisma",
+  "cli_install_type": "local",
+  "local_timestamp": "2026-11-03T20:25:43Z",
+  "project_hash": "c2916981",
+  "cli_path_hash": "6b328777",
+  "endpoint": "https://checkpoint.prisma.io",
+  "arch": "x64",
+  "os": "linux",
+  "node_version": "v20.19.2",
+  "command": "migrate deploy",
+  "schema_providers": [
+    "postgresql"
+  ],
+  "schema_preview_features": [],
+  "schema_generators_providers": [
+    "prisma-client-js"
+  ],
+  "cache_file": "/opt/gueton/.cache/checkpoint-nodejs/prisma-6b328777",
+  "cache_duration": 43200000,
+  "remind_duration": 172800000,
+  "timeout": 5000,
+  "unref": true,
+  "child_path": "/opt/gueton/node_modules/prisma/build/child"
+}

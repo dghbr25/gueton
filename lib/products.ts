@@ -1,6 +1,6 @@
 ﻿export type ProductSection = "mais-vendidos" | "presentes" | "personalizados" | "kits" | "novidades";
 export type ProductVariant = { name:string; image:string };
-export type Product = { slug:string; name:string; description:string; price:number; category:string; section:ProductSection; emoji:string; image?:string; variants?:ProductVariant[]; production:string; rating:number; reviewCount:number; badge?:string };
+export type Product = { slug:string; name:string; description:string; price:number; category:string; section:ProductSection; emoji:string; image?:string; images?:string[]; variants?:ProductVariant[]; production:string; rating:number; reviewCount:number; badge?:string };
 export const products: Product[] = [
 {slug:"caneca-afeto",name:"Caneca Afeto",description:"Uma caneca para transformar o café em memória.",price:59.9,category:"Canecas e Garrafas",section:"mais-vendidos",emoji:"☕",image:"/gueton/products/canecas/caneca-01.png",production:"5 a 7 dias úteis",rating:4.9,reviewCount:28,badge:"Queridinho"},
 {slug:"caneca-amor-em-detalhes",name:"Caneca Amor em Detalhes",description:"Uma estampa afetiva para deixar a rotina mais especial.",price:59.9,category:"Canecas e Garrafas",section:"mais-vendidos",emoji:"☕",image:"/gueton/products/canecas/caneca-02.png",production:"5 a 7 dias úteis",rating:4.8,reviewCount:19},

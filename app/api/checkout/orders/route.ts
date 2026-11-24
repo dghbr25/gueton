@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { getAuthenticatedUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { ContractError, failure, isRecord, readJson } from "@/lib/contracts/http";
+import { enqueueNotification } from "@/lib/notifications";
 
 type CheckoutItem = { variantId: string; quantity: number };
 
@@ -91,7 +92,7 @@ export async function POST(request: Request) {
         orderItems.push({ productId: variant.productId, variantId: variant.id, productName: variant.product.name, sku: variant.sku, quantity: item.quantity, unitPrice: unitPriceInCents / 100, total: totalInCents / 100 });
       }
       const totalInCents = subtotalInCents + shippingTotalInCents;
-      const order = await tx.order.create({ data: { publicNumber: `GUE-${Date.now()}-${randomBytes(3).toString("hex").toUpperCase()}`, customerId: user.customer!.id, addressId: body.addressId, cartId: body.cartId, subtotal: subtotalInCents / 100, shippingTotal: shippingTotalInCents / 100, total: totalInCents / 100, items: { create: orderItems }, payments: { create: { method: "OTHER", amount: totalInCents / 100 } } } });
+      const order = await tx.order.create({ data: { publicNumber: `GUE-${Date.now()}-${randomBytes(3).toString("hex").toUpperCase()}`, customerId: user.customer!.id, addressId: body.addressId, cartId: body.cartId, reservationExpiresAt: new Date(Date.now() + 30 * 60 * 1000), subtotal: subtotalInCents / 100, shippingTotal: shippingTotalInCents / 100, total: totalInCents / 100, items: { create: orderItems }, payments: { create: { method: "OTHER", amount: totalInCents / 100 } }, workflows: { create: { status: "RECEIVED" } }, statusHistory: { create: { to: "PENDING", reason: "Pedido criado" } } } });
       for (const item of body.items) {
         const variant = byId.get(item.variantId)!;
         const updated = await tx.inventory.updateMany({ where: { id: variant.inventory!.id, reserved: { lte: variant.inventory!.quantity - item.quantity } }, data: { reserved: { increment: item.quantity } } });
@@ -106,6 +107,7 @@ export async function POST(request: Request) {
       data: { statusCode: 201, responseJson: result },
     });
     reservationCreated = false;
+    await enqueueNotification({ type: "ORDER_CREATED", orderId: result.orderId, customerId: user.customer!.id, payload: { publicNumber: result.publicNumber, totalInCents: result.totalInCents } }).catch(() => undefined);
     return Response.json({ data: result, requestId: crypto.randomUUID() }, { status: 201 });
   } catch (error) {
     if (reservationCreated) {

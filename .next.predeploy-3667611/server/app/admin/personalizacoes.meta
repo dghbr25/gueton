@@ -1,0 +1,40 @@
+{
+  "status": 200,
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/personalizacoes/layout,_N_T_/admin/personalizacoes/page,_N_T_/admin/personalizacoes"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/admin/personalizacoes/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49216,
+    "slots": {
+      "children": {
+        "hints": 49248,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49312,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/b02ccd7dc564a620d7af010b078ae646ed65a62c43b2e8affd4ea99bc40e8805/$/admin/personalizacoes",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/personalizacoes/page"
+    },
+    "isFallback": false
+  }
+}

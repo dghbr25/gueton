@@ -1,0 +1,3 @@
+{
+  "/api/integrations/[channel]/orders/[externalOrderId]/route": "app/api/integrations/[channel]/orders/[externalOrderId]/route.js"
+}

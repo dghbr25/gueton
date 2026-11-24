@@ -42,9 +42,37 @@ Configure `DATABASE_URL` no ambiente (nunca no Git) e aplique as migrations ante
 de usar autenticação, carrinho, checkout ou sincronização:
 
 ```bash
+npm run db:up
 npm run db:generate
 npx prisma migrate deploy
 ```
+
+Para o ambiente local, o repositório fornece PostgreSQL 16 via Docker Compose.
+Os dados ficam no volume nomeado `gueton-postgres-data` e sobrevivem à
+reinicialização do container:
+
+```bash
+cp .env.example .env.local
+npm run db:up
+npm run db:status
+npm run db:generate
+npx prisma migrate deploy
+```
+
+Para parar o banco sem apagar os dados:
+
+```bash
+npm run db:down
+```
+
+Para apagar também o volume local e recriar o banco do zero:
+
+```bash
+npm run db:reset
+```
+
+O Compose usa apenas credenciais de desenvolvimento (`gueton`/`gueton_local`).
+Nunca reutilize essas credenciais em staging ou produção.
 
 As rotas server-side usam envelopes `{ data, requestId }` para sucesso e
 `{ error: { code, message, requestId } }` para falhas. Operações de escrita exigem

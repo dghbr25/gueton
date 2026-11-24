@@ -1,0 +1,47 @@
+1:"$Sreact.fragment"
+2:"/_next/static/chunks/1tq6ppe__m8m-.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+a:"/_next/static/chunks/2brigu31amyqt.js"
+b:I[22016,["$2","$a"],""]
+c:I[5500,["$2","$a"],"Image"]
+15:"ViewportBoundary"
+16:I[97367,["$2"],"$15"]
+18:"MetadataBoundary"
+19:I[97367,["$2"],"$18"]
+1a:"$Sreact.suspense"
+1d:I[68027,["$2"],"default",1]
+:HL["/_next/static/chunks/3pifvi3us4361.css","style"]
+5:X
+7:X
+14:X
+9:[["children",{"s":"__PAGE__","h":514,"d":{"r":["$","$1","c",{"children":[[[["$","div",null,{"className":"bg-[var(--blue)] px-4 py-2 text-center text-xs font-bold tracking-wide text-[var(--cream)]","children":"Frete especial em pedidos selecionados — feito com carinho"}],["$","header",null,{"className":"border-b border-[var(--brown)]/10 bg-[#f7ead8] px-5 py-5 sm:px-10","children":["$","div",null,{"className":"mx-auto max-w-6xl","children":[["$","form",null,{"action":"/catalogo","method":"get","className":"mx-auto flex max-w-6xl gap-2","children":[["$","label",null,{"htmlFor":"product-search","className":"sr-only","children":"Buscar produtos"}],["$","input",null,{"id":"product-search","name":"q","type":"search","placeholder":"Busque por produtos, presentes ou categorias","className":"min-w-0 flex-1 rounded-full border border-[var(--brown)]/20 bg-[#f7ead8] px-5 py-3 text-sm outline-none transition focus:border-[var(--gold)] focus:ring-2 focus:ring-[var(--gold)]/30"}],["$","button",null,{"type":"submit","className":"rounded-full bg-[var(--brown)] px-5 py-3 text-sm font-bold text-[var(--cream)] transition hover:bg-[var(--blue)]","children":"Buscar"}]]}],["$","div",null,{"className":"flex items-center justify-between gap-5","children":[["$","$Lb",null,{"href":"/","className":"flex items-center gap-3","aria-label":"Gueton, início","children":[["$","$Lc",null,{"src":"/gueton/logo.png","alt":"Gueton","width":44,"height":44,"priority":true,"className":"h-11 w-11 rounded-full object-cover"}],["$","span",null,{"className":"text-lg font-bold tracking-[0.2em]","children":"GUETON"}]]}],["$","nav",null,{"aria-label":"Navegação principal","className":"hidden gap-6 text-sm font-medium lg:flex","children":[["$","$Lb",null,{"href":"/catalogo","children":"Catálogo"}],["$","$Lb",null,{"href":"/#sobre","children":"Sobre"}],["$","$Lb",null,{"href":"/#empresas","children":"Empresas e igrejas"}],["$","$Lb",null,{"href":"/#contato","children":"Contato"}]]}],["$","div",null,{"className":"flex items-center gap-2 text-sm","children":[["$","$Lb",null,{"href":"/conta","className":"hidden rounded-full px-3 py-2 md:block","children":"Minha conta"}],["$","$Lb",null,{"href":"/pedidos","className":"hidden rounded-full px-3 py-2 md:block","children":"Meus pedidos"}],"$Ld"]}]]}],"$Le","$Lf","$L10"]}]}]],"$L11"],["$L12"],"$L13"]}],"p":true,"v":"$14"}}]]
+8:[["children",{"s":{"n":"slug","t":"d","k":"quadro-memoria","s":[]},"h":514,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":true,"v":"$7"},"c":"$Q9"}]]
+6:[["children",{"s":"produto","h":514,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":"$undefined","forbidden":"$undefined","unauthorized":"$undefined"}]]}],"p":true,"v":"$7"},"c":"$Q8"}]]
+1c:X
+1e:X
+1f:X
+0:{"P":null,"c":["","produto","quadro-memoria"],"q":"","i":false,"t":{"t":{"s":"","h":530,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3pifvi3us4361.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}],["$","script","script-0",{"src":"/_next/static/chunks/1tq6ppe__m8m-.js","async":true,"nonce":"$undefined"}]],["$","html",null,{"lang":"pt-BR","children":["$","body",null,{"children":["$","$L3",null,{"parallelRouterKey":"children","error":"$undefined","errorStyles":"$undefined","errorScripts":"$undefined","template":["$","$L4",null,{}],"templateStyles":"$undefined","templateScripts":"$undefined","notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]],"forbidden":"$undefined","unauthorized":"$undefined"}]}]}]]}],"p":true,"v":"$5"},"c":"$Q6"},"h":{"r":["$","$1","h",{"children":[null,["$","$L16",null,{"children":"$L17"}],["$","$L19",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$1a",null,{"name":"Next.Metadata","children":"$L1b"}]}],null]}],null]}],"p":true,"v":"$1c"}},"m":"$undefined","G":["$1d",[["$","link","0",{"rel":"stylesheet","href":"/_next/static/chunks/3pifvi3us4361.css","precedence":"next","crossOrigin":"$undefined","nonce":"$undefined"}]]],"S":true,"r":"$1e","s":"$1f","a":"$@20","l":"$undefined","p":"$undefined","d":"$undefined","b":"0kYzfwfuIIl87GLs5gJKQ","u":"$@21"}
+22:"HeaderCategories"
+23:I[75439,["$2","$a"],"$22"]
+25:I[97367,["$2"],"OutletBoundary"]
+7:C
+d:["$","$Lb",null,{"href":"/carrinho","className":"rounded-full border border-[var(--brown)]/25 px-4 py-2 font-semibold","children":"Carrinho"}]
+e:["$","details",null,{"className":"mt-4 lg:hidden","children":[["$","summary",null,{"className":"cursor-pointer rounded-xl border border-[var(--brown)]/15 px-4 py-3 text-sm font-bold","children":"Menu e categorias"}],["$","$L23",null,{"initial":["Presentes","Personalizados","Personalizados em 3D","Empresas e Igrejas","Kits","Canecas e Garrafas","Papelaria"],"variant":"mobile"}]]}]
+f:["$","$L23",null,{"initial":"$e:props:children:1:props:initial","variant":"desktop"}]
+10:["$","div",null,{"className":"mt-6 overflow-hidden rounded-[2rem]","children":[["$","$Lc",null,{"src":"/gueton/marketing/gueton-banner-desktop-hero.png","alt":"Presentes personalizados Gueton feitos com significado","width":1536,"height":768,"priority":true,"sizes":"(max-width: 1280px) 100vw, 1152px","className":"hidden h-auto w-full lg:block"}],["$","$Lc",null,{"src":"/gueton/marketing/gueton-banner-mobile-wide.png","alt":"Presentes personalizados Gueton feitos com significado","width":1536,"height":768,"priority":true,"sizes":"100vw","className":"h-auto w-full lg:hidden"}]]}]
+11:["$","$1a",null,{"fallback":["$","main",null,{"className":"mx-auto max-w-6xl px-6 py-14 sm:px-10","aria-busy":"true","children":["$","p",null,{"className":"text-[var(--brown-soft)]","children":"Carregando produto..."}]}],"children":"$L24"}]
+12:["$","script","script-0",{"src":"/_next/static/chunks/2brigu31amyqt.js","async":true,"nonce":"$undefined"}]
+13:["$","$L25",null,{"children":["$","$1a",null,{"name":"Next.MetadataOutlet","children":"$@26"}]}]
+1f:300
+17:[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}]]
+14:T4,slug1c:T4,slug27:I[27201,["$2"],"IconMark"]
+1b:[["$","title","0",{"children":"Quadro Memória | Gueton"}],["$","meta","1",{"name":"description","content":"Arte afetiva para guardar uma história especial."}],["$","link","2",{"rel":"icon","href":"/favicon.ico?favicon.117ezoe8m31dk.ico","sizes":"48x48","type":"image/x-icon"}],["$","$L27","3",{}]]
+26:null
+1f:C
+1c:C
+1e:C
+14:C
+5:C
+21:false
+20:7985

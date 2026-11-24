@@ -27,6 +27,37 @@ export interface PaymentGateway {
   getPaymentStatus(providerPaymentId: string): Promise<PaymentResponse>;
 }
 
+export type PaymentGatewayConfig = {
+  readonly provider: string;
+  readonly apiKey: string;
+};
+
+export function readPaymentGatewayConfig(env: NodeJS.ProcessEnv = process.env): PaymentGatewayConfig | null {
+  const provider = env.PAYMENT_GATEWAY_PROVIDER?.trim();
+  const apiKey = env.PAYMENT_GATEWAY_API_KEY?.trim();
+  return provider && apiKey ? { provider, apiKey } : null;
+}
+
+/** Local contract adapter: creates a pending intent, never claims provider success. */
+export class ConfiguredPaymentGateway implements PaymentGateway {
+  constructor(private readonly config: PaymentGatewayConfig) {}
+  async createPayment(request: PaymentRequest): Promise<PaymentResponse> {
+    return {
+      status: "pending",
+      amount: request.amount,
+      providerPaymentId: `${this.config.provider}:${request.orderId}`,
+    };
+  }
+  async getPaymentStatus(providerPaymentId: string): Promise<PaymentResponse> {
+    return { status: "pending", providerPaymentId, amount: { currency: "BRL", valueInCents: 0 } };
+  }
+}
+
+export function createPaymentGateway(): PaymentGateway {
+  const config = readPaymentGatewayConfig();
+  return config ? new ConfiguredPaymentGateway(config) : new UnconfiguredPaymentGateway();
+}
+
 export class PaymentGatewayNotConfiguredError extends Error {
   readonly code = "PAYMENT_GATEWAY_NOT_CONFIGURED";
   constructor() { super("Payment gateway is not configured for this environment."); }
@@ -42,5 +73,4 @@ export class UnconfiguredPaymentGateway implements PaymentGateway {
     return { status: "failed", amount: { currency: "BRL", valueInCents: 0 }, error: { code: "PAYMENT_GATEWAY_NOT_CONFIGURED", message: new PaymentGatewayNotConfiguredError().message } };
   }
 }
-
 

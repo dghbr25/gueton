@@ -43,6 +43,8 @@ export interface MercadoLivreClientOptions {
   readonly config?: MercadoLivreOAuthConfig;
   readonly fetch?: typeof globalThis.fetch;
   readonly baseUrl?: string;
+  /** Retries are opt-in so a caller can choose its queue/backoff policy. */
+  readonly maxRetries?: number;
 }
 
 export class UnconfiguredMercadoLivreClient implements MercadoLivreClient {
@@ -74,11 +76,13 @@ export class MercadoLivreHttpClient implements MercadoLivreClient {
   private readonly fetcher: typeof globalThis.fetch;
   private readonly config: MercadoLivreOAuthConfig;
   private readonly baseUrl: string;
+  private readonly maxRetries: number;
 
   constructor(options: MercadoLivreClientOptions = {}) {
     this.config = options.config ?? getMercadoLivreConfig();
     this.fetcher = options.fetch ?? globalThis.fetch;
     this.baseUrl = options.baseUrl ?? "https://api.mercadolibre.com";
+    this.maxRetries = Math.max(0, Math.floor(options.maxRetries ?? 0));
     if (!this.config.accessToken) {
       throw new MercadoLivreError(
         "NOT_CONFIGURED",
@@ -93,15 +97,22 @@ export class MercadoLivreHttpClient implements MercadoLivreClient {
     headers.set("Accept", "application/json");
     if (init.body) headers.set("Content-Type", "application/json");
 
-    let response: Response;
-    try {
-      response = await this.fetcher(`${this.baseUrl}${path}`, { ...init, headers });
-    } catch {
-      throw new MercadoLivreError(
-        "NETWORK",
-        "Mercado Livre request failed before receiving a response.",
-      );
+    let response: Response | undefined;
+    for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
+      try {
+        response = await this.fetcher(`${this.baseUrl}${path}`, { ...init, headers });
+      } catch {
+        if (attempt === this.maxRetries) {
+          throw new MercadoLivreError("NETWORK", "Mercado Livre request failed before receiving a response.");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100 * 2 ** attempt));
+        continue;
+      }
+      if (response.ok || response.status !== 429 || attempt === this.maxRetries) break;
+      const retryAfter = Number(response.headers.get("retry-after"));
+      await new Promise((resolve) => setTimeout(resolve, Number.isFinite(retryAfter) ? retryAfter * 1000 : 100 * 2 ** attempt));
     }
+    if (!response) throw new MercadoLivreError("NETWORK", "Mercado Livre request failed before receiving a response.");
 
     if (!response.ok) {
       const code: MercadoLivreErrorCode =

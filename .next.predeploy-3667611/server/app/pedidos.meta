@@ -1,0 +1,35 @@
+{
+  "status": 200,
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/pedidos/layout,_N_T_/pedidos/page,_N_T_/pedidos"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/pedidos/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49216,
+    "slots": {
+      "children": {
+        "hints": 49248,
+        "slots": {
+          "children": {
+            "hints": 49312,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/1537dd06e5ec2d58ffae2b2173f168cbacfe60c398e6c9b9406530799674aca6/$/pedidos",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/pedidos/page"
+    },
+    "isFallback": false
+  }
+}

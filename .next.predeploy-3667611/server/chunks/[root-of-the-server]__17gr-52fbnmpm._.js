@@ -1,0 +1,3 @@
+module.exports=[12714,(t,e,a)=>{e.exports=t.x("node:fs/promises",()=>require("node:fs/promises"))},50227,(t,e,a)=>{e.exports=t.x("node:path",()=>require("node:path"))},45468,t=>{"use strict";var e=t.i(62294);async function a(t){await e.f.adminAuditLog.create({data:{actorId:t.actorId,action:t.action,entityType:t.entityType,entityId:t.entityId,metadata:t.metadata}})}t.s(["f",0,a])}];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__17gr-52fbnmpm._.js.map
