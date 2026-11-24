@@ -14,9 +14,9 @@ export default function PedidosPage() {
         <p className="text-sm font-bold uppercase tracking-[0.2em] text-[var(--gold)]">Área do cliente</p>
         <h1 className="mt-4 text-4xl font-bold">Meus pedidos</h1>
         <div className="mt-8 rounded-3xl border border-[var(--brown)]/10 bg-white/50 p-8">
-          <p className="text-lg font-semibold">Você ainda não tem pedidos para exibir.</p>
+          <p className="text-lg font-semibold">Acompanhe seus pedidos e envie arquivos de personalização.</p>
           <p className="mt-3 leading-7 text-[var(--brown-soft)]">
-            O histórico será conectado à sua conta quando autenticação e pedidos reais estiverem disponíveis.
+            Após entrar, abra o pedido para acompanhar o frete, prazo e código de rastreamento. O acompanhamento aparece assim que a equipe registrar o envio.
           </p>
           <Link href="/catalogo" className="mt-6 inline-block rounded-full bg-[var(--brown)] px-6 py-3 font-bold text-[var(--cream)]">
             Explorar produtos

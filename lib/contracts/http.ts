@@ -5,6 +5,7 @@ export type ApiErrorCode =
   | "NOT_FOUND"
   | "CONFLICT"
   | "SERVICE_UNAVAILABLE"
+  | "NOT_CONFIGURED"
   | "INTERNAL_ERROR";
 
 export type ApiError = {

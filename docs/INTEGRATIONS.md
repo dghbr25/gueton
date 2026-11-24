@@ -57,6 +57,17 @@ H� contratos para produtos/an�ncios, varia��es, estoque, pedidos, envios
 Implementar OAuth/token store cifrado, fila com backoff e limites documentados por endpoint, reconcilia��o de estoque/pedidos, mapeamento de categorias, endpoint autenticado de notifica��es e testes com fixtures. A integra��o n�o declara sucesso sem resposta real do provedor.
 ## TikTok
 
+## Pagamentos
+
+O endpoint `POST /api/payments` exige `Idempotency-Key` e autenticação do cliente.
+Configure `PAYMENT_GATEWAY_PROVIDER` e `PAYMENT_GATEWAY_API_KEY` somente no servidor;
+sem ambos responde `503` com `NOT_CONFIGURED`, sem simular pagamento. O adaptador cria
+apenas um intento `pending`; a confirmação vem exclusivamente do webhook.
+Configure `PAYMENT_WEBHOOK_SECRET` para autenticar `POST /api/payments/webhook` com
+`X-Payment-Signature: sha256=<HMAC-SHA256 do corpo bruto>`. Eventos são deduplicados
+por `event.id` e atualizam Payment/Order na mesma transação. Nunca envie ou armazene
+dados brutos de cartão; use tokenização do provedor.
+
 As páginas TikTok GO consultadas neste projeto descrevem o **TikTok GO Dining SaaS**,
 voltado a estabelecimentos de alimentação, outlets, vouchers e resgate. Essa API não
 é um substituto para a API de Seller/Commerce do TikTok Shop e não deve ser usada para

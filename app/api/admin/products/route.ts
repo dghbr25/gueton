@@ -23,12 +23,18 @@ export async function POST(request: Request) {
   try {
     if (!(await requireOperator(request))) return failure(401, "UNAUTHORIZED", "Administrator authentication required.");
     const input = parseProductInput(await readJson(request));
-    const created = await db.product.create({ data: { slug: input.slug, name: input.name, description: input.description, category: input.category, section: input.section, status: "ACTIVE", productionDays: input.productionDays, images: { create: input.imageUrls.map((url, index) => ({ url, altText: input.name, sortOrder: index, isPrimary: index === 0 })) }, variants: { create: { sku: input.sku, name: "Padrão", price: input.priceInCents / 100, inventory: { create: { quantity: input.quantity } } } } }, include: { variants: { include: { inventory: true } }, images: true } });
+    const category = await db.category.findUnique({ where: { id: input.categoryId } });
+    if (!category?.isActive) throw new ContractError("BAD_REQUEST", "A valid active category is required.");
+    const created = await db.product.create({ data: { slug: input.slug, name: input.name, description: input.description, category: category.name, categoryId: category.id, section: input.section, status: "ACTIVE", productionDays: input.productionDays, images: { create: input.imageUrls.map((url, index) => ({ url, altText: input.name, sortOrder: index, isPrimary: index === 0 })) }, variants: { create: { sku: input.sku, name: "Padrão", price: input.priceInCents / 100, inventory: { create: { quantity: input.quantity } } } } }, include: { variants: { include: { inventory: true } }, images: true } });
     const actor = await getAuthenticatedUser(request);
     if (actor) await recordAdminAudit({ actorId: actor.id, action: "CREATE", entityType: "Product", entityId: created.id, metadata: { slug: created.slug } });
     return Response.json({ data: { id: created.id, slug: created.slug, name: created.name, variantId: created.variants[0].id }, requestId: crypto.randomUUID() }, { status: 201 });
   } catch (error) {
     if (error instanceof ContractError) return failure(400, error.code, error.message, error.details);
+    if (typeof error === "object" && error !== null && (error as { code?: string }).code === "P2002") {
+      const target = String((error as { meta?: { target?: unknown } }).meta?.target ?? "");
+      return failure(409, "CONFLICT", target.includes("sku") ? "Já existe um produto com este SKU." : "Já existe um produto com este slug. Use outro slug.");
+    }
     return failure(503, "SERVICE_UNAVAILABLE", "Product persistence is unavailable.");
   }
 }

@@ -1,0 +1,40 @@
+{
+  "status": 200,
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/produtos/layout,_N_T_/admin/produtos/page,_N_T_/admin/produtos"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/admin/produtos/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49216,
+    "slots": {
+      "children": {
+        "hints": 49248,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49312,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/f5cb514a3d2aa8a21b4f600039f002bd10517afb574da61fca7ef17097c0bb76/$/admin/produtos",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/produtos/page"
+    },
+    "isFallback": false
+  }
+}

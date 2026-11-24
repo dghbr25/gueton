@@ -43,6 +43,7 @@ export interface ShopeeClientOptions {
   readonly fetch?: typeof globalThis.fetch;
   readonly baseUrl?: string;
   readonly clock?: () => number;
+  readonly maxRetries?: number;
 }
 
 export class UnconfiguredShopeeClient implements ShopeeClient {
@@ -68,12 +69,14 @@ export class ShopeeHttpClient implements ShopeeClient {
   private readonly fetcher: typeof globalThis.fetch;
   private readonly baseUrl: string;
   private readonly clock: () => number;
+  private readonly maxRetries: number;
 
   constructor(options: ShopeeClientOptions = {}) {
     this.config = options.config ?? getShopeeConfig();
     this.fetcher = options.fetch ?? globalThis.fetch;
     this.baseUrl = options.baseUrl ?? "https://partner.shopeemobile.com";
     this.clock = options.clock ?? (() => Math.floor(Date.now() / 1000));
+    this.maxRetries = Math.max(0, Math.floor(options.maxRetries ?? 2));
     if (
       !this.config.partnerId ||
       !this.config.partnerKey ||
@@ -97,16 +100,26 @@ export class ShopeeHttpClient implements ShopeeClient {
       `&timestamp=${timestamp}&sign=${sign}&shop_id=${encodeURIComponent(shopId)}` +
       `&access_token=${encodeURIComponent(token)}`;
 
-    let response: Response;
-    try {
-      response = await this.fetcher(url, {
-        method: "POST",
-        headers: { Accept: "application/json", "Content-Type": "application/json" },
-        body: JSON.stringify(body),
-      });
-    } catch {
-      throw new ShopeeError("NETWORK", "Shopee request failed before receiving a response.");
+    let response: Response | undefined;
+    for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
+      try {
+        response = await this.fetcher(url, {
+          method: "POST",
+          headers: { Accept: "application/json", "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+      } catch {
+        if (attempt === this.maxRetries) {
+          throw new ShopeeError("NETWORK", "Shopee request failed before receiving a response.");
+        }
+        await new Promise((resolve) => setTimeout(resolve, 100 * 2 ** attempt));
+        continue;
+      }
+      if (response.ok || (response.status < 500 && response.status !== 429) || attempt === this.maxRetries) break;
+      const retryAfter = Number(response.headers.get("retry-after"));
+      await new Promise((resolve) => setTimeout(resolve, Number.isFinite(retryAfter) ? retryAfter * 1000 : 100 * 2 ** attempt));
     }
+    if (!response) throw new ShopeeError("NETWORK", "Shopee request failed before receiving a response.");
 
     if (!response.ok) {
       const code: ShopeeErrorCode =
@@ -141,10 +154,10 @@ export class ShopeeHttpClient implements ShopeeClient {
     return data.response ?? (data as T);
   }
 
-  createProduct(product: ShopeeProduct, _idempotency: ShopeeIdempotency) {
+  createProduct(product: ShopeeProduct, idempotency: ShopeeIdempotency) {
     return this.request<ShopeeProduct>(
       "/api/v2/product/add_item",
-      product as unknown as Record<string, unknown>,
+      { ...(product as unknown as Record<string, unknown>), request_id: idempotency.key },
     );
   }
   getStock(itemId: string) {

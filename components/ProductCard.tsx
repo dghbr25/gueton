@@ -31,6 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
               src={product.image}
               alt={`Imagem de ${product.name}`}
               fill
+              unoptimized={!product.image.startsWith("/gueton/")}
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
               className="object-cover transition duration-500 group-hover:scale-105"
             />
@@ -47,7 +48,7 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
         <p className="mt-4 text-center text-xs font-bold uppercase tracking-widest text-[var(--gold)]">{product.category}</p>
         <h2 className="mt-2 min-h-12 text-center text-base font-medium leading-tight">{product.name}</h2>
-        <RatingStars rating={product.rating} reviewCount={product.reviewCount} />
+        {product.reviewCount > 0 && <RatingStars rating={product.rating} reviewCount={product.reviewCount} />}
         <strong className="mt-3 block text-center text-xl text-[#b8a294]">{formatPrice(product.price)}</strong>
         <p className="mt-1 text-center text-xs text-[var(--brown-soft)]">até 3x de {formatPrice(product.price / 3)} sem juros</p>
       </Link>

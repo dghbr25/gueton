@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 type ProductStatus = "ACTIVE" | "INACTIVE" | "DISCONTINUED";
@@ -13,6 +14,7 @@ type Product = {
   category: string;
   status: ProductStatus;
   productionDays: number | null;
+  images: Array<{ id: string; url: string; isPrimary: boolean }>;
   variants: Array<{ id?: string; priceInCents: number; quantity: number; sku: string }>;
 };
 
@@ -76,6 +78,30 @@ export default function Produtos() {
     setEditing(null);
     await load();
   }
+  async function uploadImages(id: string, files: FileList | null) {
+    if (!files?.length) return;
+    const selected = Array.from(files);
+    const invalidType = selected.find((file) => !["image/jpeg", "image/png", "image/webp", "image/gif"].includes(file.type));
+    if (invalidType) { setMessage(`${invalidType.name}: formato não permitido. Use JPG, PNG, WebP ou GIF.`); return; }
+    const oversized = selected.find((file) => file.size === 0 || file.size > 5 * 1024 * 1024);
+    if (oversized) { setMessage(`${oversized.name}: o arquivo deve ter no máximo 5 MB.`); return; }
+    const body = new FormData();
+    for (const file of selected) body.append("files", file);
+    const token = localStorage.getItem("gueton-session-token");
+    const response = await fetch(`/api/admin/products/${id}/images`, { method: "POST", headers: token ? { Authorization: `Bearer ${token}` } : {}, body });
+    const payload = await response.json().catch(() => null);
+    setMessage(response.ok ? `${payload.data.count} imagem(ns) enviada(s) com sucesso.` : payload?.error?.message || "Não foi possível enviar as imagens.");
+    if (response.ok) await load();
+  }
+  async function removeImage(productId: string, imageId: string) {
+    if (!window.confirm("Remover esta imagem do produto?")) return;
+    const token = localStorage.getItem("gueton-session-token");
+    const response = await fetch(`/api/admin/products/${productId}/images/${imageId}`, { method: "DELETE", headers: token ? { Authorization: "Bearer " + token } : {} });
+    const body = await response.json().catch(() => null);
+    if (!response.ok) { setMessage(body?.error?.message || "Não foi possível remover a imagem."); return; }
+    setMessage("Imagem removida com sucesso.");
+    await load();
+  }
 
   async function discontinue(id: string) {
     if (!window.confirm("Descontinuar este produto? O histórico de pedidos será preservado.")) return;
@@ -98,7 +124,7 @@ export default function Produtos() {
   function saveRow(id: string) {
     const name = (document.getElementById(`name-${id}`) as HTMLInputElement | null)?.value?.trim();
     const category = (document.getElementById(`category-${id}`) as HTMLInputElement | null)?.value?.trim();
-    const price = Number((document.getElementById(`price-${id}`) as HTMLInputElement | null)?.value ?? 0);
+    const price = Number((document.getElementById(`price-${id}`) as HTMLInputElement | null)?.value?.replace(",", ".") ?? 0);
     const quantity = Number((document.getElementById(`quantity-${id}`) as HTMLInputElement | null)?.value ?? 0);
     const status = (document.getElementById(`status-${id}`) as HTMLSelectElement | null)?.value as ProductStatus | undefined;
 
@@ -149,6 +175,7 @@ export default function Produtos() {
                   <th className="p-4">Preço</th>
                   <th className="p-4">Estoque</th>
                   <th className="p-4">Status</th>
+                  <th className="p-4">Imagens</th>
                   <th className="p-4">Ações</th>
                 </tr>
               </thead>
@@ -209,6 +236,27 @@ export default function Produtos() {
                             >
                               {product.status}
                             </span>
+                          </td>
+                          <td className="p-4">
+                            <div className="flex flex-wrap gap-2">
+                              {product.images.map((image) => (
+                                <div key={image.id} className="flex items-center gap-1">
+                                  <Image src={image.url} alt="" width={40} height={40} className="h-10 w-10 rounded object-cover" />
+                                  <button onClick={() => void removeImage(product.id, image.id)} className="text-xs text-red-700 underline">Remover</button>
+                                </div>
+                              ))}
+                              {!product.images.length && <span className="text-xs text-[var(--brown-soft)]">Nenhuma</span>}
+                              <label className="cursor-pointer text-xs text-blue-700 underline">
+                                Adicionar imagens
+                                <input
+                                  type="file"
+                                  accept="image/jpeg,image/png,image/webp,image/gif"
+                                  multiple
+                                  className="sr-only"
+                                  onChange={(event) => void uploadImages(product.id, event.target.files)}
+                                />
+                              </label>
+                            </div>
                           </td>
                           <td className="p-4">
                             <div className="flex flex-wrap gap-3">

@@ -1,0 +1,35 @@
+{
+  "status": 200,
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/carrinho/layout,_N_T_/carrinho/page,_N_T_/carrinho"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/carrinho/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49216,
+    "slots": {
+      "children": {
+        "hints": 49248,
+        "slots": {
+          "children": {
+            "hints": 49312,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/65804d5043b41906b36a9783d939e96ae9de8a5c1c6aa830d74bba719cc3b4a0/$/carrinho",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/carrinho/page"
+    },
+    "isFallback": false
+  }
+}

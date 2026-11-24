@@ -5,51 +5,34 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ProductSection } from "@/components/ProductSection";
 import { WhatsAppButton } from "@/components/StoreTools";
-import { products } from "@/lib/products";
+import { Suspense } from "react";
+import { products as staticProducts, type Product } from "@/lib/products";
+import { fallbackCategories, getStorefrontCategories, getStorefrontProducts } from "@/lib/storefront";
 
-const categoryCards = [
-  {
-    name: "Presentes",
-    image: "/gueton/marketing/gueton-banner-desktop-hero.png",
-    alt: "Presentes personalizados Gueton",
-  },
-  {
-    name: "Personalizados",
-    image: "/gueton/marketing/gueton-banner-desktop-wide.png",
-    alt: "Produtos personalizados Gueton",
-  },
-  {
-    name: "Personalizados em 3D",
-    image: "/gueton/products/garrafas/garrafa-03.png",
-    alt: "Produto personalizado em destaque",
-  },
-  {
-    name: "Empresas e Igrejas",
-    image: "/gueton/products/canecas/caneca-12.png",
-    alt: "Caneca personalizada para empresas e instituições",
-  },
-  {
-    name: "Kits",
-    image: "/gueton/marketing/gueton-banner-mobile-card.png",
-    alt: "Kit de produtos personalizados Gueton",
-  },
-];
+const categoryImages: Record<string, { image: string; alt: string }> = {
+  presentes: { image: "/gueton/marketing/gueton-banner-desktop-hero.png", alt: "Presentes personalizados Gueton" },
+  personalizados: { image: "/gueton/marketing/gueton-banner-desktop-wide.png", alt: "Produtos personalizados Gueton" },
+  "personalizados em 3d": { image: "/gueton/products/garrafas/garrafa-03.png", alt: "Produto personalizado em destaque" },
+  "empresas e igrejas": { image: "/gueton/products/canecas/caneca-12.png", alt: "Caneca personalizada para empresas e instituições" },
+  kits: { image: "/gueton/marketing/gueton-banner-mobile-card.png", alt: "Kit de produtos personalizados Gueton" },
+  "canecas e garrafas": { image: "/gueton/products/canecas/caneca-01.png", alt: "Canecas e garrafas personalizadas" },
+};
+const defaultCategoryImage = { image: "/gueton/marketing/gueton-banner-mobile-card.png", alt: "Produtos personalizados Gueton" };
 
-export default function Home() {
+function HomeCatalogView({ categories, products }: { categories: string[]; products: Product[] }) {
   return (
     <>
-      <Header />
-      <main>
-        <BookCarousel />
-        <section className="border-y border-[var(--brown)]/10 bg-white/40 px-6 py-16">
-          <div className="mx-auto max-w-6xl">
-            <p className="text-sm font-bold uppercase tracking-widest text-[var(--gold)]">Escolha seu caminho</p>
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-              {categoryCards.map((item) => (
+      <section className="border-y border-[var(--brown)]/10 bg-white/40 px-6 py-16">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-sm font-bold uppercase tracking-widest text-[var(--gold)]">Escolha seu caminho</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {categories.map((name) => {
+              const item = categoryImages[name.toLocaleLowerCase("pt-BR")] ?? defaultCategoryImage;
+              return (
                 <Link
                   className="group overflow-hidden rounded-3xl border border-[var(--brown)]/10 bg-white/70"
-                  href={`/catalogo?categoria=${item.name}`}
-                  key={item.name}
+                  href={`/catalogo?categoria=${encodeURIComponent(name)}`}
+                  key={name}
                 >
                   <div className="relative aspect-[537/268] overflow-hidden">
                     <Image
@@ -61,19 +44,38 @@ export default function Home() {
                     />
                   </div>
                   <div className="p-6">
-                    <span className="text-xl font-bold">{item.name}</span>
+                    <span className="text-xl font-bold">{name}</span>
                     <span className="mt-3 block text-sm text-[var(--brown-soft)]">Para celebrar do seu jeito →</span>
                   </div>
                 </Link>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        </section>
-        <ProductSection title="Mais vendidos" eyebrow="Favoritos da casa" products={products.filter((product) => product.section === "mais-vendidos")} />
-        <ProductSection title="Presentes para emocionar" eyebrow="Presentes" products={products.filter((product) => product.section === "presentes")} />
-        <ProductSection title="Personalize cada detalhe" eyebrow="Personalizados" products={products.filter((product) => product.section === "personalizados")} />
-        <ProductSection title="Kits para celebrar" eyebrow="Kits" products={products.filter((product) => product.section === "kits")} />
-        <ProductSection title="Novidades e coleções" eyebrow="Acabou de chegar" products={products.filter((product) => product.section === "novidades")} />
+        </div>
+      </section>
+      <ProductSection title="Mais vendidos" eyebrow="Favoritos da casa" products={products.filter((product) => product.section === "mais-vendidos")} />
+      <ProductSection title="Presentes para emocionar" eyebrow="Presentes" products={products.filter((product) => product.section === "presentes")} />
+      <ProductSection title="Personalize cada detalhe" eyebrow="Personalizados" products={products.filter((product) => product.section === "personalizados")} />
+      <ProductSection title="Kits para celebrar" eyebrow="Kits" products={products.filter((product) => product.section === "kits")} />
+      <ProductSection title="Novidades e coleções" eyebrow="Acabou de chegar" products={products.filter((product) => product.section === "novidades")} />
+    </>
+  );
+}
+
+async function HomeCatalog() {
+  const [categories, products] = await Promise.all([getStorefrontCategories(), getStorefrontProducts()]);
+  return <HomeCatalogView categories={categories} products={products} />;
+}
+
+export default function Home() {
+  return (
+    <>
+      <Header />
+      <main>
+        <BookCarousel />
+        <Suspense fallback={<HomeCatalogView categories={fallbackCategories} products={staticProducts} />}>
+          <HomeCatalog />
+        </Suspense>
         <section id="sobre" className="px-6 py-16 sm:px-10">
           <div className="mx-auto grid max-w-6xl gap-8 rounded-[2rem] border border-[var(--brown)]/10 bg-white/60 p-8 lg:grid-cols-[.8fr_1.2fr] lg:p-12">
             <div>

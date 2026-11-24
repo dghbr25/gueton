@@ -4,7 +4,7 @@ export type ProductInput = {
   slug: string;
   name: string;
   description: string;
-  category: string;
+  categoryId: string;
   section?: string;
   sku: string;
   priceInCents: number;
@@ -22,7 +22,7 @@ function imageUrls(value: unknown): string[] {
   if (value === undefined) return [];
   if (!Array.isArray(value) || !value.every((item) => typeof item === "string")) throw new ContractError("BAD_REQUEST", "imageUrls must be an array of strings.");
   const urls = value.map((item) => item.trim()).filter(Boolean);
-  if (urls.some((url) => !(url.startsWith("/gueton/") || url.startsWith("https://")))) throw new ContractError("BAD_REQUEST", "Images must use /gueton/ paths or HTTPS URLs.");
+  if (urls.some((url) => !(url.startsWith("/gueton/") || url.startsWith("/uploads/products/") || url.startsWith("https://")))) throw new ContractError("BAD_REQUEST", "Images must use /gueton/, /uploads/products/ paths or HTTPS URLs.");
   return urls;
 }
 
@@ -38,7 +38,7 @@ export function parseProductInput(value: unknown): ProductInput {
     slug: text(value.slug, "slug").toLowerCase(),
     name: text(value.name, "name"),
     description: text(value.description, "description"),
-    category: text(value.category, "category"),
+    categoryId: text(value.categoryId ?? value.category, "categoryId"),
     sku: text(value.sku, "sku").toUpperCase(),
     priceInCents: Number(priceInCents),
     quantity: Number(quantity),

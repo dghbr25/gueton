@@ -1,0 +1,40 @@
+{
+  "status": 200,
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/categorias/layout,_N_T_/admin/categorias/page,_N_T_/admin/categorias"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/admin/categorias/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49216,
+    "slots": {
+      "children": {
+        "hints": 49248,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49312,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/be30c63ca30f2ff498e3acac16fb0acb4de2c4000dde8a5d348f5a65be8e14b6/$/admin/categorias",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/categorias/page"
+    },
+    "isFallback": false
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "status": 200,
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/admin/layout,_N_T_/admin/usuarios/layout,_N_T_/admin/usuarios/page,_N_T_/admin/usuarios"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/_full",
+    "/admin/usuarios/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 49216,
+    "slots": {
+      "children": {
+        "hints": 49248,
+        "slots": {
+          "children": {
+            "hints": 49248,
+            "slots": {
+              "children": {
+                "hints": 49312,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/3ff2ef317c8b05e9820208e999e7f49fbb1ae20281120be0e55e2c5912cd12a1/$/admin/usuarios",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/admin/usuarios/page"
+    },
+    "isFallback": false
+  }
+}

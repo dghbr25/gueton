@@ -35,6 +35,6 @@ describe("administrative product contracts", () => {
       priceInCents: 100,
       quantity: 1,
       imageUrls: ["http://unsafe.example/image.png"],
-    })).toThrow("Images must use /gueton/ paths or HTTPS URLs.");
+    })).toThrow("Images must use /gueton/, /uploads/products/ paths or HTTPS URLs.");
   });
 });

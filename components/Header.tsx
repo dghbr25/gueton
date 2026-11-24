@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { HeaderCategories } from "@/components/HeaderCategories";
 
 const categories = [
   "Presentes",
@@ -9,8 +10,6 @@ const categories = [
   "Kits",
   "Canecas e Garrafas",
   "Papelaria",
-  "Coleções",
-  "Mais vendidos",
 ];
 
 export function Header({ showHero = true }: { showHero?: boolean }) {
@@ -67,33 +66,10 @@ export function Header({ showHero = true }: { showHero?: boolean }) {
             <summary className="cursor-pointer rounded-xl border border-[var(--brown)]/15 bg-white/40 px-4 py-3 text-sm font-bold text-[var(--brown)]">
               Menu e categorias
             </summary>
-            <nav aria-label="Categorias da loja" className="grid gap-3 py-4 text-sm text-[var(--brown)]">
-              {categories.map((category) => (
-                <Link
-                  key={category}
-                  href={`/catalogo?categoria=${encodeURIComponent(category)}`}
-                  className="rounded-lg px-2 py-1 hover:bg-white/60"
-                >
-                  {category}
-                </Link>
-              ))}
-            </nav>
+            <HeaderCategories initial={categories} variant="mobile" />
           </details>
 
-          <nav
-            aria-label="Categorias da loja"
-            className="mt-4 hidden max-w-6xl gap-5 overflow-auto pb-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--brown-soft)] lg:flex"
-          >
-            {categories.map((category) => (
-              <Link
-                key={category}
-                href={`/catalogo?categoria=${encodeURIComponent(category)}`}
-                className="whitespace-nowrap transition hover:text-[var(--blue)]"
-              >
-                {category}
-              </Link>
-            ))}
-          </nav>
+          <HeaderCategories initial={categories} variant="desktop" />
         </div>
       </header>
 

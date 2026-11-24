@@ -1,7 +1,7 @@
 ﻿import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ProductCard } from "@/components/ProductCard";
-import { products } from "@/lib/products";
+import { getStorefrontCategories, getStorefrontProducts } from "@/lib/storefront";
 import type { Metadata } from "next";
 import Image from "next/image";
 
@@ -39,6 +39,7 @@ type CatalogSearchParams = {
 
 export default async function Catalogo({ searchParams }: { searchParams: Promise<CatalogSearchParams> }) {
   const { q, categoria, ordenar } = await searchParams;
+  const [products, categories] = await Promise.all([getStorefrontProducts(), getStorefrontCategories()]);
   const query = q?.trim().toLocaleLowerCase("pt-BR") ?? "";
   const category = categoria?.trim().toLocaleLowerCase("pt-BR") ?? "";
   const normalizedCategory = category === "canecas" || category === "canecas e garrafas" ? "canecas e garrafas" : category;
@@ -60,7 +61,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
     if (sort === "avaliacao") return b.rating - a.rating;
     return 0;
   });
-  const filters = ["Todos", "Presentes", "Personalizados", "Personalizados em 3D", "Empresas e Igrejas", "Kits", "Canecas e Garrafas"];
+  const filters = ["Todos", ...categories];
   const filterHref = (filter: string) => {
     const params = new URLSearchParams();
     if (filter !== "Todos") params.set("categoria", filter);
@@ -74,7 +75,7 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
     <>
       <Header />
       <main className="mx-auto max-w-6xl px-6 py-14 sm:px-10">
-        <p className="text-sm font-bold uppercase tracking-widest text-[var(--gold)]">Catálogo demonstrativo</p>
+        <p className="text-sm font-bold uppercase tracking-widest text-[var(--gold)]">Catálogo</p>
         <h1 className="mt-3 text-4xl font-bold sm:text-6xl">Feito para ser lembrado.</h1>
         <p className="mt-5 max-w-xl text-lg text-[var(--brown-soft)]">Escolha uma peça e imagine seu jeito de personalizar.</p>
         {categoryBanner && (
