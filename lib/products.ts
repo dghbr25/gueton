@@ -27,7 +27,6 @@ export const products: Product[] = [
 {slug:"kit-celebrar",name:"Kit Celebrar",description:"Uma combinação pronta para comemorar junto.",price:119.9,category:"Kits",section:"kits",emoji:"🎁",production:"7 a 10 dias úteis",rating:4.9,reviewCount:9,badge:"Edição especial"},
 {slug:"planner-leve",name:"Planner Leve",description:"Organização bonita para começar uma nova fase.",price:49.9,category:"Papelaria",section:"novidades",emoji:"📓",production:"3 a 5 dias úteis",rating:4.6,reviewCount:7,badge:"Novidade"},
 {slug:"kit-maternidade-personalizado",name:"Kit Maternidade Personalizado",description:"Um conjunto afetivo com detalhes escolhidos para celebrar a chegada de uma nova história.",price:265,category:"Linha Maternidade",section:"kits",emoji:"🎁",image:"/gueton/kit-isabela.png",production:"Até 20 dias úteis após aprovação da arte",rating:4.9,reviewCount:0,badge:"Personalizável",customizationOptions:[
-  {id:"familia",label:"Composição da família",type:"select",required:true,options:[{value:"mae-pai",label:"Mãe e pai"},{value:"mae-solo",label:"Mãe solo"},{value:"duas-maes",label:"Duas mães"},{value:"dois-pais",label:"Dois pais"},{value:"outra",label:"Outra composição"}]},
   {id:"nome-capa",label:"Nome para a capa",type:"text",required:true,maxLength:30,placeholder:"Digite o nome",helpText:"Confira a grafia antes de adicionar ao carrinho."},
   {id:"tema",label:"Tema da arte",type:"select",required:true,options:[{value:"bosque",label:"Bosque"},{value:"jardim",label:"Jardim"},{value:"ceu",label:"Céu estrelado"}]},
   {id:"cor-caixa",label:"Cor da caixa",type:"radio",required:true,defaultValue:"natural",options:[{value:"natural",label:"Natural"},{value:"rosa",label:"Rosa antigo",priceAdjustmentInCents:2000},{value:"azul",label:"Azul suave",priceAdjustmentInCents:2000}]},
@@ -35,6 +34,9 @@ export const products: Product[] = [
   {id:"cantoneira",label:"Proteção de cantos",type:"select",required:true,defaultValue:"sem",options:[{value:"sem",label:"Sem proteção"},{value:"dourada",label:"Dourada",priceAdjustmentInCents:1000},{value:"prata",label:"Prateada",priceAdjustmentInCents:1000}]},
   {id:"chaveiro",label:"Chaveiro",type:"select",required:true,defaultValue:"nao",options:[{value:"nao",label:"Sem chaveiro"},{value:"simples",label:"Simples",priceAdjustmentInCents:1000},{value:"nome",label:"Com nome",priceAdjustmentInCents:1500}]},
   {id:"capa-protetora",label:"Incluir capa protetora",type:"checkbox",priceAdjustmentInCents:3000},
+  {id:"extra-album",label:"Adicionar álbum do bebê",type:"checkbox",priceAdjustmentInCents:4900},
+  {id:"extra-necessaire",label:"Adicionar nécessaire personalizada",type:"checkbox",priceAdjustmentInCents:3900},
+  {id:"extra-porta-chupeta",label:"Adicionar porta-chupeta",type:"checkbox",priceAdjustmentInCents:2500},
   {id:"aceite-prazo",label:"Estou ciente do prazo de produção informado acima.",type:"checkbox",required:true},
   {id:"observacoes",label:"Observações para a arte",type:"textarea",maxLength:500,placeholder:"Conte algum detalhe que devemos considerar."},
 ]}];

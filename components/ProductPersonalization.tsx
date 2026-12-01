@@ -99,6 +99,12 @@ export function ProductPersonalization({ product }: { product: Product }) {
 
   return (
     <form onSubmit={addToCart} className="mt-7 rounded-3xl border border-[var(--brown)]/10 bg-white/70 p-5 sm:p-6">
+      {product.slug === "kit-maternidade-personalizado" && (
+        <div className="mb-4 rounded-2xl border border-[var(--gold)]/30 bg-[#f7ead8] p-4">
+          <p className="text-sm font-bold">Monte seu combo</p>
+          <p className="mt-1 text-xs leading-5 text-[var(--brown-soft)]">O combo começa com caderneta, livro do bebê, mini porta-documentos e caixa cartonada. Escolha os detalhes e acrescente outros itens para deixar o kit completo.</p>
+        </div>
+      )}
       {fields.map((field) => {
         const helpId = `${field.id}-help`;
         return (
@@ -165,7 +171,7 @@ export function ProductPersonalization({ product }: { product: Product }) {
               />
             )}
             {field.type === "checkbox" && (
-              <label className="mt-3 flex cursor-pointer items-start gap-3 text-sm leading-6 text-[var(--brown-soft)]">
+              <label className="mt-3 flex cursor-pointer items-start gap-3 rounded-xl border border-[var(--brown)]/15 bg-white p-3 text-sm leading-6 text-[var(--brown-soft)]">
                 <input
                   type="checkbox"
                   required={field.required}
@@ -173,8 +179,9 @@ export function ProductPersonalization({ product }: { product: Product }) {
                   onChange={(event) => updateValue(field.id, event.target.checked)}
                   className="mt-1 accent-[var(--brown)]"
                 />
-                <span>
-                  {field.priceAdjustmentInCents ? `Adicionar por ${formatPrice(field.priceAdjustmentInCents / 100)}` : "Confirmo"}
+                <span className="flex flex-1 justify-between gap-3">
+                  <span>{field.label}</span>
+                  {field.priceAdjustmentInCents ? <span className="shrink-0 font-semibold">+ {formatPrice(field.priceAdjustmentInCents / 100)}</span> : <span className="shrink-0 font-semibold">Confirmo</span>}
                 </span>
               </label>
             )}
