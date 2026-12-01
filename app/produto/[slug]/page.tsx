@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { Header } from "@/components/Header";
 import { ProductPersonalization } from "@/components/ProductPersonalization";
@@ -17,6 +17,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function Produto({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
+  if (slug.trim().toLocaleLowerCase("pt-BR") === "produto personalizados") {
+    redirect("/catalogo?categoria=Personalizados");
+  }
   const product = await getStorefrontProduct(slug);
   if (!product) notFound();
   const gallery = product.images?.slice(1) ?? [];
