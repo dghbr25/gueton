@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function Produto({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  if (slug.trim().toLocaleLowerCase("pt-BR") === "produto personalizados") {
+  if (/^produto personalizados?$/i.test(slug.trim())) {
     redirect("/catalogo?categoria=Personalizados");
   }
   const product = await getStorefrontProduct(slug);
