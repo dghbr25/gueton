@@ -7,7 +7,15 @@ import { formatPrice } from "@/lib/products";
 
 type Cart = {
   cartId: string | null;
-  items: Array<{ variantId: string; quantity: number; name: string; variantName: string; unitPrice: number }>;
+  items: Array<{
+    cartItemId: string;
+    variantId: string;
+    quantity: number;
+    name: string;
+    variantName: string;
+    unitPrice: number;
+    customization?: { selections?: Array<{ id: string; label: string; value: string }> };
+  }>;
 };
 
 type Address = {
@@ -75,7 +83,7 @@ export default function Checkout() {
       body: JSON.stringify({
         cartId: cart.cartId,
         addressId,
-        items: cart.items.map(({ variantId, quantity }) => ({ variantId, quantity })),
+        items: cart.items.map(({ cartItemId, variantId, quantity }) => ({ cartItemId, variantId, quantity })),
       }),
     });
     const body = await response.json();
@@ -107,7 +115,17 @@ export default function Checkout() {
           <div className="mt-8 grid gap-6">
             <section className="rounded-3xl border border-[var(--brown)]/10 bg-white/60 p-6">
               <h2 className="text-xl font-bold">Itens do pedido</h2>
-              <div className="mt-4 grid gap-3">{cart.items.map((item) => <div key={item.variantId} className="flex justify-between gap-4 text-sm"><span>{item.name} · {item.variantName} × {item.quantity}</span><strong>{formatPrice(item.unitPrice * item.quantity)}</strong></div>)}</div>
+              <div className="mt-4 grid gap-4">
+                {cart.items.map((item) => (
+                  <div key={item.cartItemId} className="flex justify-between gap-4 border-b border-[var(--brown)]/10 pb-3 text-sm last:border-0">
+                    <div>
+                      <p>{item.name} · {item.variantName} × {item.quantity}</p>
+                      {item.customization?.selections?.map((selection) => <p key={selection.id} className="mt-1 text-xs text-[var(--brown-soft)]">{selection.label}: {selection.value}</p>)}
+                    </div>
+                    <strong className="shrink-0">{formatPrice(item.unitPrice * item.quantity)}</strong>
+                  </div>
+                ))}
+              </div>
               <div className="mt-5 flex justify-between border-t pt-4 font-bold"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
             </section>
             <section className="rounded-3xl border border-[var(--brown)]/10 bg-white/60 p-6">

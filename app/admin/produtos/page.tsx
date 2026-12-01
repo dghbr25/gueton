@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import type { CustomizationField } from "@/lib/product-customization";
 
 type ProductStatus = "ACTIVE" | "INACTIVE" | "DISCONTINUED";
 
@@ -13,12 +14,15 @@ type Product = {
   description: string;
   category: string;
   status: ProductStatus;
+  isCustomizable: boolean;
+  customizationOptions: CustomizationField[] | null;
   productionDays: number | null;
   images: Array<{ id: string; url: string; isPrimary: boolean }>;
   variants: Array<{ id?: string; priceInCents: number; quantity: number; sku: string }>;
 };
 
 const statusOptions: ProductStatus[] = ["ACTIVE", "INACTIVE", "DISCONTINUED"];
+const statusLabels: Record<ProductStatus, string> = { ACTIVE: "Ativo", INACTIVE: "Inativo", DISCONTINUED: "Descontinuado" };
 
 function formatMoney(cents: number) {
   return new Intl.NumberFormat("pt-BR", {
@@ -127,6 +131,15 @@ export default function Produtos() {
     const price = Number((document.getElementById(`price-${id}`) as HTMLInputElement | null)?.value?.replace(",", ".") ?? 0);
     const quantity = Number((document.getElementById(`quantity-${id}`) as HTMLInputElement | null)?.value ?? 0);
     const status = (document.getElementById(`status-${id}`) as HTMLSelectElement | null)?.value as ProductStatus | undefined;
+    const customizationRaw = (document.getElementById(`customization-${id}`) as HTMLTextAreaElement | null)?.value ?? "[]";
+    let customizationOptions: CustomizationField[];
+    try {
+      customizationOptions = JSON.parse(customizationRaw);
+      if (!Array.isArray(customizationOptions)) throw new Error();
+    } catch {
+      setMessage("As opções de personalização precisam estar em formato JSON válido.");
+      return;
+    }
 
     if (!name || !category || !status) {
       setMessage("Preencha nome, categoria e status antes de salvar.");
@@ -140,6 +153,7 @@ export default function Produtos() {
       productionDays: 0,
       priceInCents: Math.round(price * 100),
       quantity,
+      customizationOptions,
     });
   }
 
@@ -176,6 +190,7 @@ export default function Produtos() {
                   <th className="p-4">Estoque</th>
                   <th className="p-4">Status</th>
                   <th className="p-4">Imagens</th>
+                  <th className="p-4">Personalização</th>
                   <th className="p-4">Ações</th>
                 </tr>
               </thead>
@@ -204,9 +219,12 @@ export default function Produtos() {
                           <td className="p-3">
                             <select id={`status-${product.id}`} defaultValue={product.status} className="w-full rounded border border-[#d1c3b4] bg-white p-2 text-sm">
                               {statusOptions.map((status) => (
-                                <option key={status} value={status}>{status}</option>
+                                <option key={status} value={status}>{statusLabels[status]}</option>
                               ))}
                             </select>
+                          </td>
+                          <td className="p-3">
+                            <textarea id={`customization-${product.id}`} defaultValue={JSON.stringify(product.customizationOptions ?? [], null, 2)} rows={5} className="w-64 rounded border border-[#d1c3b4] bg-white p-2 font-mono text-xs" aria-label={`Opções de personalização de ${product.name}`} />
                           </td>
                           <td className="p-3">
                             <div className="flex flex-wrap gap-2">
@@ -234,9 +252,10 @@ export default function Produtos() {
                                     : "bg-[#fbe5e5] text-[#9a2c2c]"
                               }`}
                             >
-                              {product.status}
+                              {statusLabels[product.status]}
                             </span>
                           </td>
+                          <td className="p-4">{product.isCustomizable ? `${product.customizationOptions?.length ?? 0} opções` : "Não"}</td>
                           <td className="p-4">
                             <div className="flex flex-wrap gap-2">
                               {product.images.map((image) => (

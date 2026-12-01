@@ -1,6 +1,8 @@
+import type { CustomizationField } from "@/lib/product-customization";
+
 ﻿export type ProductSection = "mais-vendidos" | "presentes" | "personalizados" | "kits" | "novidades";
 export type ProductVariant = { name:string; image:string };
-export type Product = { slug:string; name:string; description:string; price:number; category:string; section:ProductSection; emoji:string; image?:string; images?:string[]; variants?:ProductVariant[]; production:string; rating:number; reviewCount:number; badge?:string };
+export type Product = { slug:string; name:string; description:string; price:number; category:string; section:ProductSection; emoji:string; image?:string; images?:string[]; variants?:ProductVariant[]; production:string; rating:number; reviewCount:number; badge?:string; customizationOptions?:CustomizationField[] };
 export const products: Product[] = [
 {slug:"caneca-afeto",name:"Caneca Afeto",description:"Uma caneca para transformar o café em memória.",price:59.9,category:"Canecas e Garrafas",section:"mais-vendidos",emoji:"☕",image:"/gueton/products/canecas/caneca-01.png",production:"5 a 7 dias úteis",rating:4.9,reviewCount:28,badge:"Queridinho"},
 {slug:"caneca-amor-em-detalhes",name:"Caneca Amor em Detalhes",description:"Uma estampa afetiva para deixar a rotina mais especial.",price:59.9,category:"Canecas e Garrafas",section:"mais-vendidos",emoji:"☕",image:"/gueton/products/canecas/caneca-02.png",production:"5 a 7 dias úteis",rating:4.8,reviewCount:19},
@@ -23,5 +25,17 @@ export const products: Product[] = [
 {slug:"quadro-memoria",name:"Quadro Memória",description:"Arte afetiva para guardar uma história especial.",price:89.9,category:"Presentes",section:"presentes",emoji:"🖼️",production:"7 a 10 dias úteis",rating:4.8,reviewCount:16,badge:"Presente"},
 {slug:"chaveiro-nome",name:"Chaveiro Seu Jeito",description:"Um detalhe pequeno, feito com o seu nome.",price:34.9,category:"Personalizados",section:"personalizados",emoji:"🔑",production:"3 a 5 dias úteis",rating:4.7,reviewCount:12},
 {slug:"kit-celebrar",name:"Kit Celebrar",description:"Uma combinação pronta para comemorar junto.",price:119.9,category:"Kits",section:"kits",emoji:"🎁",production:"7 a 10 dias úteis",rating:4.9,reviewCount:9,badge:"Edição especial"},
-{slug:"planner-leve",name:"Planner Leve",description:"Organização bonita para começar uma nova fase.",price:49.9,category:"Papelaria",section:"novidades",emoji:"📓",production:"3 a 5 dias úteis",rating:4.6,reviewCount:7,badge:"Novidade"}];
+{slug:"planner-leve",name:"Planner Leve",description:"Organização bonita para começar uma nova fase.",price:49.9,category:"Papelaria",section:"novidades",emoji:"📓",production:"3 a 5 dias úteis",rating:4.6,reviewCount:7,badge:"Novidade"},
+{slug:"kit-maternidade-personalizado",name:"Kit Maternidade Personalizado",description:"Um conjunto afetivo com detalhes escolhidos para celebrar a chegada de uma nova história.",price:265,category:"Linha Maternidade",section:"kits",emoji:"🎁",image:"/gueton/kit-isabela.png",production:"Até 20 dias úteis após aprovação da arte",rating:4.9,reviewCount:0,badge:"Personalizável",customizationOptions:[
+  {id:"familia",label:"Composição da família",type:"select",required:true,options:[{value:"mae-pai",label:"Mãe e pai"},{value:"mae-solo",label:"Mãe solo"},{value:"duas-maes",label:"Duas mães"},{value:"dois-pais",label:"Dois pais"},{value:"outra",label:"Outra composição"}]},
+  {id:"nome-capa",label:"Nome para a capa",type:"text",required:true,maxLength:30,placeholder:"Digite o nome",helpText:"Confira a grafia antes de adicionar ao carrinho."},
+  {id:"tema",label:"Tema da arte",type:"select",required:true,options:[{value:"bosque",label:"Bosque"},{value:"jardim",label:"Jardim"},{value:"ceu",label:"Céu estrelado"}]},
+  {id:"cor-caixa",label:"Cor da caixa",type:"radio",required:true,defaultValue:"natural",options:[{value:"natural",label:"Natural"},{value:"rosa",label:"Rosa antigo",priceAdjustmentInCents:2000},{value:"azul",label:"Azul suave",priceAdjustmentInCents:2000}]},
+  {id:"acabamento",label:"Acabamento da capa",type:"radio",required:true,defaultValue:"fosco",options:[{value:"fosco",label:"Fosco"},{value:"brilho",label:"Brilho"},{value:"metalizado",label:"Metalizado",priceAdjustmentInCents:1500}]},
+  {id:"cantoneira",label:"Proteção de cantos",type:"select",required:true,defaultValue:"sem",options:[{value:"sem",label:"Sem proteção"},{value:"dourada",label:"Dourada",priceAdjustmentInCents:1000},{value:"prata",label:"Prateada",priceAdjustmentInCents:1000}]},
+  {id:"chaveiro",label:"Chaveiro",type:"select",required:true,defaultValue:"nao",options:[{value:"nao",label:"Sem chaveiro"},{value:"simples",label:"Simples",priceAdjustmentInCents:1000},{value:"nome",label:"Com nome",priceAdjustmentInCents:1500}]},
+  {id:"capa-protetora",label:"Incluir capa protetora",type:"checkbox",priceAdjustmentInCents:3000},
+  {id:"aceite-prazo",label:"Estou ciente do prazo de produção informado acima.",type:"checkbox",required:true},
+  {id:"observacoes",label:"Observações para a arte",type:"textarea",maxLength:500,placeholder:"Conte algum detalhe que devemos considerar."},
+]}];
 export const formatPrice=(v:number)=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); export const getProduct=(slug:string)=>products.find(p=>p.slug===slug);

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { failure, success } from "@/lib/contracts/http";
 import { ContractError, isRecord, readJson } from "@/lib/contracts/http";
 import { recordAdminAudit } from "@/lib/admin-audit";
+import { parseCustomizationFields } from "@/lib/product-customization";
 
 async function requireOperator(request: Request) {
   const user = await getAuthenticatedUser(request);
@@ -30,7 +31,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     const { id } = await context.params;
     const body = await readJson(request);
     if (!isRecord(body)) throw new ContractError("BAD_REQUEST", "Product update must be an object.");
-    const data: { name?: string; description?: string; category?: string; status?: "ACTIVE" | "INACTIVE" | "DISCONTINUED"; productionDays?: number } = {};
+    const data: { name?: string; description?: string; category?: string; status?: "ACTIVE" | "INACTIVE" | "DISCONTINUED"; productionDays?: number; isCustomizable?: boolean; customizationOptions?: object[] } = {};
     for (const field of ["name", "description", "category"] as const) {
       if (body[field] !== undefined) {
         if (typeof body[field] !== "string" || !body[field].trim()) throw new ContractError("BAD_REQUEST", `${field} must be a non-empty string.`);
@@ -39,6 +40,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     }
     if (body.status !== undefined && (body.status !== "ACTIVE" && body.status !== "INACTIVE" && body.status !== "DISCONTINUED")) throw new ContractError("BAD_REQUEST", "status must be ACTIVE, INACTIVE, or DISCONTINUED.");
     if (body.status !== undefined) data.status = body.status;
+    if (body.customizationOptions !== undefined) {
+      try {
+        const customizationOptions = parseCustomizationFields(body.customizationOptions);
+        data.customizationOptions = customizationOptions;
+        data.isCustomizable = customizationOptions.length > 0;
+      } catch (error) {
+        throw new ContractError("BAD_REQUEST", error instanceof Error ? error.message : "customizationOptions is invalid.");
+      }
+    }
     if (body.productionDays !== undefined) {
       if (typeof body.productionDays !== "number" || !Number.isInteger(body.productionDays) || body.productionDays < 0) throw new ContractError("BAD_REQUEST", "productionDays must be a non-negative integer.");
       data.productionDays = body.productionDays;

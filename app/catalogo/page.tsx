@@ -29,6 +29,21 @@ const categoryBanners: Record<string, { src: string; alt: string; aspect: string
     alt: "Caneca personalizada para projetos corporativos e institucionais",
     aspect: "aspect-[537/268]",
   },
+  "linha maternidade": {
+    src: "/gueton/kit-isabela.png",
+    alt: "Kit personalizado para maternidade",
+    aspect: "aspect-[537/268]",
+  },
+  papelaria: {
+    src: "/gueton/caderno-tucano.png",
+    alt: "Papelaria personalizada Gueton",
+    aspect: "aspect-[537/268]",
+  },
+  presentes: {
+    src: "/gueton/marketing/gueton-banner-desktop-hero.png",
+    alt: "Presentes personalizados Gueton",
+    aspect: "aspect-[537/268]",
+  },
 };
 
 type CatalogSearchParams = {

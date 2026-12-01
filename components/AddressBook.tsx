@@ -16,6 +16,17 @@ type Address = {
 };
 
 const emptyForm = { label: "", recipient: "", line1: "", line2: "", number: "", district: "", city: "", state: "", postalCode: "" };
+const fieldLabels: Record<keyof typeof emptyForm, string> = {
+  label: "Apelido",
+  recipient: "Destinatário",
+  line1: "Endereço",
+  line2: "Complemento",
+  number: "Número",
+  district: "Bairro",
+  city: "Cidade",
+  state: "UF",
+  postalCode: "CEP",
+};
 
 export function AddressBook() {
   const [addresses, setAddresses] = useState<Address[]>([]);
@@ -75,7 +86,7 @@ export function AddressBook() {
       {message && <p className="mt-3 text-sm text-[var(--brown-soft)]">{message}</p>}
       {addresses.length > 0 && <div className="mt-5 grid gap-3">{addresses.map((address) => <address key={address.id} className="not-italic rounded-2xl border border-[var(--brown)]/10 p-4 text-sm leading-6"><strong>{address.label || "Endereço"}</strong><br />{address.recipient} — {address.line1}, {address.number}{address.line2 ? `, ${address.line2}` : ""}<br />{address.district}, {address.city}/{address.state} — {address.postalCode}</address>)}</div>}
       <form onSubmit={submit} className="mt-6 grid gap-3 sm:grid-cols-2">
-        {Object.entries(form).map(([field, value]) => <label key={field} className={field === "line1" || field === "line2" ? "sm:col-span-2" : ""}><span className="text-xs font-bold uppercase tracking-wide text-[var(--brown-soft)]">{field}</span><input required={!["label", "line2"].includes(field)} value={value} onChange={(event) => setForm((current) => ({ ...current, [field]: event.target.value }))} className="mt-1 w-full rounded-xl border border-[var(--brown)]/20 bg-white px-3 py-2" /></label>)}
+        {Object.entries(form).map(([field, value]) => <label key={field} className={field === "line1" || field === "line2" ? "sm:col-span-2" : ""}><span className="text-xs font-bold uppercase tracking-wide text-[var(--brown-soft)]">{fieldLabels[field as keyof typeof emptyForm]}</span><input required={!["label", "line2"].includes(field)} value={value} onChange={(event) => setForm((current) => ({ ...current, [field]: event.target.value }))} className="mt-1 w-full rounded-xl border border-[var(--brown)]/20 bg-white px-3 py-2" /></label>)}
         <button disabled={saving} className="rounded-full bg-[var(--brown)] px-5 py-3 text-sm font-bold text-[var(--cream)] disabled:opacity-50">{saving ? "Salvando..." : "Salvar endereço"}</button>
       </form>
     </section>

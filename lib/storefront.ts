@@ -60,6 +60,7 @@ export async function getStorefrontProducts(): Promise<Product[]> {
           production: row.productionDays ? `${row.productionDays} dias úteis` : "Sob consulta",
           rating: 0,
           reviewCount: 0,
+          customizationOptions: Array.isArray(row.customizationOptions) ? row.customizationOptions as Product["customizationOptions"] : undefined,
         };
       });
     const taken = new Set([...stored.map((product) => product.slug), ...hidden.map((row) => row.slug)]);

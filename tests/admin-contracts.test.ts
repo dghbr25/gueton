@@ -37,4 +37,32 @@ describe("administrative product contracts", () => {
       imageUrls: ["http://unsafe.example/image.png"],
     })).toThrow("Images must use /gueton/, /uploads/products/ paths or HTTPS URLs.");
   });
+
+  it("accepts validated product personalization fields", () => {
+    const product = parseProductInput({
+      slug: "caderno-personalizado",
+      name: "Caderno Personalizado",
+      description: "Caderno feito para presentear.",
+      category: "Papelaria",
+      sku: "CAD-1",
+      priceInCents: 5000,
+      quantity: 3,
+      customizationOptions: [
+        { id: "nome", label: "Nome", type: "text", required: true, maxLength: 30 },
+        { id: "capa", label: "Capa", type: "radio", options: [{ value: "fosca", label: "Fosca" }, { value: "brilho", label: "Brilho", priceAdjustmentInCents: 1500 }] },
+      ],
+    });
+
+    expect(product.customizationOptions).toHaveLength(2);
+    expect(() => parseProductInput({
+      slug: "caderno-personalizado",
+      name: "Caderno Personalizado",
+      description: "Caderno feito para presentear.",
+      category: "Papelaria",
+      sku: "CAD-1",
+      priceInCents: 5000,
+      quantity: 3,
+      customizationOptions: [{ id: "capa", label: "Capa", type: "radio", options: [{ value: "brilho", label: "Brilho", priceAdjustmentInCents: -1 }] }],
+    })).toThrow(ContractError);
+  });
 });

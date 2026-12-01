@@ -5,7 +5,7 @@ import { db } from "@/lib/db";
 import { ContractError, failure, isRecord, readJson } from "@/lib/contracts/http";
 import { enqueueNotification } from "@/lib/notifications";
 
-type CheckoutItem = { variantId: string; quantity: number };
+type CheckoutItem = { variantId: string; quantity: number; cartItemId?: string };
 
 function parseCheckout(value: unknown): { items: CheckoutItem[]; addressId: string; cartId?: string } {
   if (!isRecord(value) || !Array.isArray(value.items) || value.items.length === 0 || value.items.length > 50) {
@@ -15,9 +15,16 @@ function parseCheckout(value: unknown): { items: CheckoutItem[]; addressId: stri
     if (!isRecord(item) || typeof item.variantId !== "string" || typeof item.quantity !== "number" || !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99) {
       throw new ContractError("BAD_REQUEST", "Each item requires a valid variantId and quantity.");
     }
-    return { variantId: item.variantId.trim(), quantity: item.quantity };
+    return {
+      variantId: item.variantId.trim(),
+      quantity: item.quantity,
+      ...(typeof item.cartItemId === "string" && item.cartItemId.trim() ? { cartItemId: item.cartItemId.trim() } : {}),
+    };
   });
-  if (new Set(items.map((item) => item.variantId)).size !== items.length) throw new ContractError("BAD_REQUEST", "Each variant may appear only once.");
+  if (new Set(items.map((item) => item.cartItemId ?? item.variantId)).size !== items.length) throw new ContractError("BAD_REQUEST", "Each cart item may appear only once.");
+  if (items.some((item) => item.cartItemId === undefined) && new Set(items.map((item) => item.variantId)).size !== items.length) {
+    throw new ContractError("BAD_REQUEST", "Each variant may appear only once unless cart item identifiers are provided.");
+  }
   if (value.shippingTotalInCents !== undefined) throw new ContractError("BAD_REQUEST", "shippingTotalInCents is calculated by the server.");
   if (typeof value.addressId !== "string" || !value.addressId.trim()) throw new ContractError("BAD_REQUEST", "addressId is required for checkout.");
   return { items, addressId: value.addressId.trim(), ...(typeof value.cartId === "string" && value.cartId.trim() ? { cartId: value.cartId.trim() } : {}) };
@@ -67,29 +74,54 @@ export async function POST(request: Request) {
       return Response.json({ data: concurrent.responseJson, requestId: crypto.randomUUID() }, { status: concurrent.statusCode });
     }
     const result = await db.$transaction(async (tx) => {
-      const variants = await tx.productVariant.findMany({
-        where: { id: { in: body.items.map((item) => item.variantId) }, isActive: true, product: { status: "ACTIVE" } },
-        include: { product: true, inventory: true },
-      });
-      if (variants.length !== body.items.length) throw new ContractError("NOT_FOUND", "One or more product variants were not found.");
       const address = await tx.address.findFirst({ where: { id: body.addressId, customerId: user.customer!.id } });
       if (!address) throw new ContractError("NOT_FOUND", "Address does not belong to the authenticated customer.");
-      if (body.cartId) {
-        const cart = await tx.cart.findFirst({ where: { id: body.cartId, customerId: user.customer!.id, status: "ACTIVE" } });
-        if (!cart) throw new ContractError("CONFLICT", "Cart does not belong to the authenticated customer or is no longer active.");
-      }
+      const cart = body.cartId
+        ? await tx.cart.findFirst({
+            where: { id: body.cartId, customerId: user.customer!.id, status: "ACTIVE" },
+            include: { items: { include: { variant: { include: { product: true, inventory: true } } } } },
+          })
+        : null;
+      if (body.cartId && !cart) throw new ContractError("CONFLICT", "Cart does not belong to the authenticated customer or is no longer active.");
+      if (cart && cart.items.length !== body.items.length) throw new ContractError("CONFLICT", "Checkout items do not match the active cart.");
+
+      const variants = cart
+        ? cart.items
+            .filter((item) => item.variant.isActive && item.variant.product.status === "ACTIVE")
+            .map((item) => item.variant)
+        : await tx.productVariant.findMany({
+            where: { id: { in: body.items.map((item) => item.variantId) }, isActive: true, product: { status: "ACTIVE" } },
+            include: { product: true, inventory: true },
+          });
+      if (variants.length !== body.items.length) throw new ContractError("NOT_FOUND", "One or more product variants were not found.");
+      const cartItemsById = new Map(cart?.items.map((item) => [item.id, item]) ?? []);
+      const cartItemsByVariantId = new Map(cart?.items.map((item) => [item.variantId, item]) ?? []);
       const byId = new Map(variants.map((variant) => [variant.id, variant]));
       let subtotalInCents = 0;
-      const orderItems: Array<{ productId: string; variantId: string; productName: string; sku: string; quantity: number; unitPrice: number; total: number }> = [];
+      const orderItems: Prisma.OrderItemUncheckedCreateWithoutOrderInput[] = [];
       for (const item of body.items) {
+        const cartItem = item.cartItemId ? cartItemsById.get(item.cartItemId) : cartItemsByVariantId.get(item.variantId);
+        if (cart && (!cartItem || cartItem.variantId !== item.variantId || cartItem.quantity !== item.quantity)) {
+          throw new ContractError("CONFLICT", "Checkout item no longer matches the active cart.");
+        }
         const variant = byId.get(item.variantId);
         if (!variant?.inventory) throw new ContractError("CONFLICT", `Variant ${item.variantId} has no inventory record.`);
         const available = variant.inventory.quantity - variant.inventory.reserved;
         if (available < item.quantity) throw new ContractError("CONFLICT", `Insufficient stock for ${variant.product.name}.`);
-        const unitPriceInCents = Math.round(Number(variant.price) * 100);
+        const unitPriceInCents = Math.round(Number(variant.price) * 100) + Math.round(Number(cartItem?.priceAdjustment ?? 0) * 100);
         const totalInCents = unitPriceInCents * item.quantity;
         subtotalInCents += totalInCents;
-        orderItems.push({ productId: variant.productId, variantId: variant.id, productName: variant.product.name, sku: variant.sku, quantity: item.quantity, unitPrice: unitPriceInCents / 100, total: totalInCents / 100 });
+        const customization = cartItem?.customization;
+        orderItems.push({
+          productId: variant.productId,
+          variantId: variant.id,
+          productName: variant.product.name,
+          sku: variant.sku,
+          quantity: item.quantity,
+          unitPrice: unitPriceInCents / 100,
+          total: totalInCents / 100,
+          ...(customization === null || customization === undefined ? {} : { customization }),
+        });
       }
       const totalInCents = subtotalInCents + shippingTotalInCents;
       const order = await tx.order.create({ data: { publicNumber: `GUE-${Date.now()}-${randomBytes(3).toString("hex").toUpperCase()}`, customerId: user.customer!.id, addressId: body.addressId, cartId: body.cartId, reservationExpiresAt: new Date(Date.now() + 30 * 60 * 1000), subtotal: subtotalInCents / 100, shippingTotal: shippingTotalInCents / 100, total: totalInCents / 100, items: { create: orderItems }, payments: { create: { method: "OTHER", amount: totalInCents / 100 } }, workflows: { create: { status: "RECEIVED" } }, statusHistory: { create: { to: "PENDING", reason: "Pedido criado" } } } });
@@ -97,7 +129,7 @@ export async function POST(request: Request) {
         const variant = byId.get(item.variantId)!;
         const updated = await tx.inventory.updateMany({ where: { id: variant.inventory!.id, reserved: { lte: variant.inventory!.quantity - item.quantity } }, data: { reserved: { increment: item.quantity } } });
         if (updated.count !== 1) throw new ContractError("CONFLICT", `Stock changed while creating the order for ${variant.product.name}.`);
-        await tx.inventoryMovement.create({ data: { inventoryId: variant.inventory!.id, type: "RESERVATION", quantity: item.quantity, reference: order.id, idempotencyKey: `${idempotencyKey}:reservation:${variant.id}` } });
+        await tx.inventoryMovement.create({ data: { inventoryId: variant.inventory!.id, type: "RESERVATION", quantity: item.quantity, reference: order.id, idempotencyKey: `${idempotencyKey}:reservation:${item.cartItemId ?? variant.id}:${variant.id}` } });
       }
       if (body.cartId) await tx.cart.update({ where: { id: body.cartId }, data: { status: "CONVERTED" } });
       return { orderId: order.id, publicNumber: order.publicNumber, status: order.status, subtotalInCents, shippingTotalInCents, totalInCents };

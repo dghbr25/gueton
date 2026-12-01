@@ -38,6 +38,8 @@ Integrações com Mercado Livre e Shopee entram após a base transacional estar 
 - Todo SKU deve ser único no sistema.
 - Variações devem possuir identificação própria quando alterarem preço, estoque ou produção.
 - Produto personalizado deve informar opções, instruções e prazo de produção.
+- As opções de personalização devem ser configuráveis por produto, indicar obrigatoriedade e validar no servidor os acréscimos de preço.
+- As escolhas devem ser salvas no item do carrinho e copiadas para o item do pedido para preservar o que foi comprado.
 - Produtos indisponíveis não podem ser adicionados a novos pedidos.
 - Produtos descontinuados devem permanecer no histórico dos pedidos.
 
@@ -58,6 +60,7 @@ Recebido
 
 - O prazo de produção deve ser calculado e exibido antes da compra.
 - Arquivos enviados devem ser associados ao pedido ou item correto.
+- A revisão de artes deve registrar status, versão, responsável e data de aprovação.
 - A aprovação da arte deve registrar usuário, data e versão aprovada.
 - Alterações após aprovação devem gerar nova versão e poderão alterar prazo ou preço.
 - O cliente deve receber comunicação quando uma ação dele for necessária.

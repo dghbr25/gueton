@@ -1,4 +1,5 @@
 import { ContractError, isRecord } from "@/lib/contracts/http";
+import { parseCustomizationFields, type CustomizationField } from "@/lib/product-customization";
 
 export type ProductInput = {
   slug: string;
@@ -11,6 +12,7 @@ export type ProductInput = {
   quantity: number;
   productionDays?: number;
   imageUrls: string[];
+  customizationOptions?: CustomizationField[];
 };
 
 function text(value: unknown, field: string): string {
@@ -34,6 +36,14 @@ export function parseProductInput(value: unknown): ProductInput {
   if (!Number.isInteger(quantity) || Number(quantity) < 0) throw new ContractError("BAD_REQUEST", "quantity must be a non-negative integer.");
   const productionDays = value.productionDays === undefined ? undefined : value.productionDays;
   if (productionDays !== undefined && (!Number.isInteger(productionDays) || Number(productionDays) < 0)) throw new ContractError("BAD_REQUEST", "productionDays must be a non-negative integer.");
+  let customizationOptions: CustomizationField[] | undefined;
+  if (value.customizationOptions !== undefined) {
+    try {
+      customizationOptions = parseCustomizationFields(value.customizationOptions);
+    } catch (error) {
+      throw new ContractError("BAD_REQUEST", error instanceof Error ? error.message : "customizationOptions is invalid.");
+    }
+  }
   return {
     slug: text(value.slug, "slug").toLowerCase(),
     name: text(value.name, "name"),
@@ -45,5 +55,6 @@ export function parseProductInput(value: unknown): ProductInput {
     ...(typeof value.section === "string" && value.section.trim() ? { section: value.section.trim() } : {}),
     ...(productionDays === undefined ? {} : { productionDays: Number(productionDays) }),
     imageUrls: imageUrls(value.imageUrls),
+    ...(customizationOptions === undefined ? {} : { customizationOptions }),
   };
 }

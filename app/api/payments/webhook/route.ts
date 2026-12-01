@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { db } from "@/lib/db";
-import { failure, success } from "@/lib/contracts/http";
+import { failure } from "@/lib/contracts/http";
 import { applyInventoryMovement, releaseOrderReservation } from "@/lib/inventory";
 
 function validSignature(raw: string, provided: string | null, secret: string) {
@@ -11,6 +11,14 @@ function validSignature(raw: string, provided: string | null, secret: string) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 
+type PaymentEvent = { id: string; paymentId: string; status: "AUTHORIZED" | "PAID" | "FAILED" | "REFUNDED" };
+const paymentStatuses: PaymentEvent["status"][] = ["AUTHORIZED", "PAID", "FAILED", "REFUNDED"];
+function isPaymentEvent(value: unknown): value is PaymentEvent {
+  if (!value || typeof value !== "object") return false;
+  const event = value as Record<string, unknown>;
+  return typeof event.id === "string" && typeof event.paymentId === "string" && typeof event.status === "string" && paymentStatuses.includes(event.status as PaymentEvent["status"]);
+}
+
 export async function POST(request: Request) {
   const secret = process.env.PAYMENT_WEBHOOK_SECRET?.trim();
   if (!secret) return failure(503, "NOT_CONFIGURED", "Webhook de pagamento não configurado.");
@@ -18,8 +26,8 @@ export async function POST(request: Request) {
   if (!validSignature(raw, request.headers.get("x-payment-signature"), secret)) return failure(401, "UNAUTHORIZED", "Assinatura inválida.");
   let event: unknown;
   try { event = JSON.parse(raw); } catch { return failure(400, "BAD_REQUEST", "JSON inválido."); }
-  if (!event || typeof event !== "object" || typeof (event as any).id !== "string" || typeof (event as any).paymentId !== "string" || !["AUTHORIZED", "PAID", "FAILED", "REFUNDED"].includes((event as any).status)) return failure(400, "BAD_REQUEST", "Evento inválido.");
-  const e = event as { id: string; paymentId: string; status: "AUTHORIZED" | "PAID" | "FAILED" | "REFUNDED" };
+  if (!isPaymentEvent(event)) return failure(400, "BAD_REQUEST", "Evento inválido.");
+  const e = event;
   const scope = "payment:webhook";
   const result = await db.$transaction(async (tx) => {
     const seen = await tx.idempotencyRecord.findUnique({ where: { scope_key: { scope, key: e.id } } });
