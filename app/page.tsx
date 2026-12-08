@@ -100,7 +100,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <section id="empresas" className="border-y border-[var(--brown)]/10 bg-[#f7ead8] px-6 py-16">
+        <section id="empresas" className="border-y border-[var(--brown)]/10 bg-[var(--store-surface-muted)] px-6 py-16">
           <div className="mx-auto max-w-4xl text-center">
             <p className="text-sm font-bold uppercase tracking-widest text-[var(--gold)]">Projetos em quantidade</p>
             <h2 className="mt-3 text-3xl font-bold">Personalizados para empresas e igrejas</h2>

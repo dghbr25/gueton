@@ -101,7 +101,7 @@ export function ProductPersonalization({ product }: { product: Product }) {
   return (
     <form onSubmit={addToCart} className="mt-7 rounded-3xl border border-[var(--brown)]/10 bg-white/70 p-5 sm:p-6">
       {product.slug === "kit-maternidade-personalizado" && (
-        <div className="mb-4 rounded-2xl border border-[var(--gold)]/30 bg-[#f7ead8] p-4">
+        <div className="mb-4 rounded-2xl border border-[var(--gold)]/30 bg-[var(--store-surface-muted)] p-4">
           <p className="text-sm font-bold">Monte seu combo</p>
           <p className="mt-1 text-xs leading-5 text-[var(--brown-soft)]">O combo começa com caderneta, livro do bebê, mini porta-documentos e caixa cartonada. Escolha os detalhes e acrescente outros itens para deixar o kit completo.</p>
         </div>
@@ -191,7 +191,7 @@ export function ProductPersonalization({ product }: { product: Product }) {
         );
       })}
 
-      <div className="mt-5 grid gap-2 rounded-2xl bg-[#f7ead8] p-4 text-sm">
+      <div className="mt-5 grid gap-2 rounded-2xl bg-[var(--store-surface-muted)] p-4 text-sm">
         <div className="flex justify-between gap-4"><span>Produto</span><span>{formatPrice(product.price)}</span></div>
         <div className="flex justify-between gap-4"><span>Opções selecionadas</span><span>{formatPrice(priceAdjustmentInCents / 100)}</span></div>
         <div className="flex justify-between gap-4 border-t border-[var(--brown)]/10 pt-2 text-base font-bold"><span>Total por unidade</span><span>{formatPrice(totalInCents / 100)}</span></div>

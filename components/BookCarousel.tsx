@@ -47,7 +47,7 @@ export function BookCarousel() {
 
   return (
     <section className="mx-auto max-w-6xl px-6 py-16 sm:px-10" aria-label="Soluções personalizadas">
-      <div className="grid gap-8 overflow-hidden rounded-[2rem] bg-[#f7ead8] p-5 sm:p-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
+      <div className="store-carousel-panel grid gap-8 overflow-hidden rounded-[2rem] bg-[var(--store-surface-muted)] p-5 sm:p-8 lg:grid-cols-[1.05fr_.95fr] lg:items-center">
         <div className="relative overflow-hidden rounded-[1.5rem] bg-white">
           <Image
             src={current.src}

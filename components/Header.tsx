@@ -1,6 +1,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { HeaderCategories } from "@/components/HeaderCategories";
+import { HeroBannerMode } from "@/components/HeroBannerMode";
+import { StoreCampaignToggle } from "@/components/StoreCampaignToggle";
+import { StoreThemeToggle } from "@/components/StoreThemeToggle";
 
 const categories = [
   "Presentes",
@@ -15,9 +18,9 @@ const categories = [
 export function Header({ showHero = true }: { showHero?: boolean }) {
   return (
     <>
-      <header className="border-b border-[var(--brown)]/10 bg-[#e8e1d8] px-4 pb-3 pt-4 sm:px-8 lg:px-10">
+      <header className="border-b border-[var(--brown)]/10 bg-[var(--store-surface-raised)] px-4 pb-3 pt-4 sm:px-8 lg:px-10">
         <div className="mx-auto max-w-6xl">
-          <form action="/catalogo" method="get" className="flex items-center gap-3 rounded-full border border-[#bca993] bg-[#f3eee8] px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)]">
+          <form action="/catalogo" method="get" className="flex items-center gap-2 rounded-full border border-[var(--store-border)] bg-[var(--store-surface)] px-3 py-2 shadow-[inset_0_1px_0_rgba(255,255,255,0.7)] sm:gap-3">
             <label htmlFor="product-search" className="sr-only">Buscar produtos</label>
             <input
               id="product-search"
@@ -32,11 +35,12 @@ export function Header({ showHero = true }: { showHero?: boolean }) {
             >
               Buscar
             </button>
+            <StoreThemeToggle />
           </form>
 
           <div className="mt-4 flex items-center justify-between gap-4">
             <Link href="/" className="flex items-center gap-3" aria-label="Gueton, início">
-              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-[#c7b49c] bg-[#f7f2ea] p-1 shadow-sm">
+              <div className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full border border-[var(--store-border)] bg-[var(--store-surface)] p-1 shadow-sm">
                 <Image src="/1.svg" alt="Gueton" width={40} height={40} priority className="h-full w-full rounded-full object-cover" />
               </div>
               <span className="text-lg font-bold tracking-[0.2em] text-[var(--brown)]">GUETON</span>
@@ -74,30 +78,35 @@ export function Header({ showHero = true }: { showHero?: boolean }) {
       </header>
 
       {showHero && (
-        <div className="mt-0 overflow-hidden border-b border-[var(--brown)]/15 bg-[#f0e8df]">
-          <div className="mx-auto max-w-6xl px-4 py-3 sm:px-8">
-            <div className="overflow-hidden rounded-[1.8rem] border border-[#d7cab8] bg-white/40">
-              <Image
-                src="/gueton/marketing/gueton-banner-desktop-hero.png"
-                alt="Presentes personalizados Gueton feitos com significado"
-                width={1536}
-                height={768}
-                priority
-                sizes="(max-width: 1280px) 100vw, 1152px"
-                className="hidden h-auto w-full lg:block"
-              />
-              <Image
-                src="/gueton/marketing/gueton-banner-mobile-wide.png"
-                alt="Presentes personalizados Gueton feitos com significado"
-                width={1536}
-                height={768}
-                priority
-                sizes="100vw"
-                className="h-auto w-full lg:hidden"
-              />
+        <>
+          <StoreCampaignToggle />
+          <HeroBannerMode>
+            <div className="mt-0 overflow-hidden border-b border-[var(--brown)]/15 bg-[var(--store-surface-raised)]">
+              <div className="mx-auto max-w-6xl px-4 py-3 sm:px-8">
+                <div className="overflow-hidden rounded-[1.8rem] border border-[var(--store-border)] bg-white/40">
+                  <Image
+                    src="/gueton/marketing/gueton-banner-desktop-hero.png"
+                    alt="Presentes personalizados Gueton feitos com significado"
+                    width={1536}
+                    height={768}
+                    priority
+                    sizes="(max-width: 1280px) 100vw, 1152px"
+                    className="hidden h-auto w-full lg:block"
+                  />
+                  <Image
+                    src="/gueton/marketing/gueton-banner-mobile-wide.png"
+                    alt="Presentes personalizados Gueton feitos com significado"
+                    width={1536}
+                    height={768}
+                    priority
+                    sizes="100vw"
+                    className="h-auto w-full lg:hidden"
+                  />
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
+          </HeroBannerMode>
+        </>
       )}
     </>
   );
