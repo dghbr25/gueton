@@ -30,6 +30,25 @@ export type ResolvedCustomization = {
   priceAdjustmentInCents: number;
 };
 
+export function calculateCustomizationPriceAdjustment(fields: CustomizationField[], input: unknown): number {
+  if (!isRecord(input)) return 0;
+
+  let priceAdjustmentInCents = 0;
+  for (const field of fields) {
+    const raw = input[field.id] ?? field.defaultValue;
+    if (field.type === "checkbox") {
+      if (raw === true) priceAdjustmentInCents += field.priceAdjustmentInCents ?? 0;
+      continue;
+    }
+    if (field.type === "select" || field.type === "radio") {
+      if (typeof raw !== "string") continue;
+      const option = field.options?.find((candidate) => candidate.value === raw);
+      priceAdjustmentInCents += option?.priceAdjustmentInCents ?? 0;
+    }
+  }
+  return priceAdjustmentInCents;
+}
+
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -119,7 +138,6 @@ export function resolveCustomization(fields: CustomizationField[], input: unknow
 
   const values: Record<string, CustomizationValue> = {};
   const selections: ResolvedCustomization["selections"] = [];
-  let priceAdjustmentInCents = 0;
 
   for (const field of fields) {
     const raw = input[field.id] ?? field.defaultValue;
@@ -129,7 +147,6 @@ export function resolveCustomization(fields: CustomizationField[], input: unknow
       if (raw === true) {
         values[field.id] = true;
         const adjustment = field.priceAdjustmentInCents ?? 0;
-        priceAdjustmentInCents += adjustment;
         selections.push({ id: field.id, label: field.label, value: "Sim", priceAdjustmentInCents: adjustment });
       } else if (raw === false) {
         values[field.id] = false;
@@ -147,7 +164,6 @@ export function resolveCustomization(fields: CustomizationField[], input: unknow
       if (!selected) throw new Error(`${field.label}: selecione uma opção válida.`);
       const adjustment = selected.priceAdjustmentInCents ?? 0;
       values[field.id] = raw;
-      priceAdjustmentInCents += adjustment;
       selections.push({ id: field.id, label: field.label, value: selected.label, priceAdjustmentInCents: adjustment });
       continue;
     }
@@ -167,5 +183,5 @@ export function resolveCustomization(fields: CustomizationField[], input: unknow
     selections.push({ id: field.id, label: field.label, value, priceAdjustmentInCents: 0 });
   }
 
-  return { values, selections, priceAdjustmentInCents };
+  return { values, selections, priceAdjustmentInCents: calculateCustomizationPriceAdjustment(fields, values) };
 }

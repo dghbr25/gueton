@@ -1,5 +1,5 @@
 import { getProduct } from "@/lib/products";
-import { resolveCustomization } from "@/lib/product-customization";
+import { calculateCustomizationPriceAdjustment, resolveCustomization } from "@/lib/product-customization";
 
 describe("product customization", () => {
   const product = getProduct("kit-maternidade-personalizado")!;
@@ -44,5 +44,22 @@ describe("product customization", () => {
       "cor-caixa": "premium-gratis",
       "aceite-prazo": true,
     })).toThrow("Cor da caixa: selecione uma opção válida.");
+  });
+
+  it("calculates selected add-ons before required text and select fields are completed", () => {
+    const result = calculateCustomizationPriceAdjustment(fields, {
+      "capa-protetora": true,
+      "extra-album": true,
+      "extra-necessaire": true,
+      "extra-porta-chupeta": true,
+    });
+
+    expect(result).toBe(14300);
+    expect(() => resolveCustomization(fields, {
+      "capa-protetora": true,
+      "extra-album": true,
+      "extra-necessaire": true,
+      "extra-porta-chupeta": true,
+    })).toThrow("Nome para a capa é obrigatório.");
   });
 });

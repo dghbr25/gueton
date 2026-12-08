@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { readGuestCart, writeGuestCart } from "@/lib/guest-cart";
 import type { Product } from "@/lib/products";
 import { formatPrice } from "@/lib/products";
-import { resolveCustomization, type CustomizationValue, type ResolvedCustomization } from "@/lib/product-customization";
+import { calculateCustomizationPriceAdjustment, resolveCustomization, type CustomizationValue, type ResolvedCustomization } from "@/lib/product-customization";
 
 export function ProductPersonalization({ product }: { product: Product }) {
   const fields = product.customizationOptions ?? [];
@@ -35,7 +35,8 @@ export function ProductPersonalization({ product }: { product: Product }) {
     customizationError = error instanceof Error ? error.message : "Confira as opções selecionadas.";
   }
   const basePriceInCents = Math.round(product.price * 100);
-  const totalInCents = basePriceInCents + (resolved?.priceAdjustmentInCents ?? 0);
+  const priceAdjustmentInCents = calculateCustomizationPriceAdjustment(fields, values);
+  const totalInCents = basePriceInCents + priceAdjustmentInCents;
 
   async function addToCart(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -192,7 +193,7 @@ export function ProductPersonalization({ product }: { product: Product }) {
 
       <div className="mt-5 grid gap-2 rounded-2xl bg-[#f7ead8] p-4 text-sm">
         <div className="flex justify-between gap-4"><span>Produto</span><span>{formatPrice(product.price)}</span></div>
-        <div className="flex justify-between gap-4"><span>Opções selecionadas</span><span>{formatPrice((resolved?.priceAdjustmentInCents ?? 0) / 100)}</span></div>
+        <div className="flex justify-between gap-4"><span>Opções selecionadas</span><span>{formatPrice(priceAdjustmentInCents / 100)}</span></div>
         <div className="flex justify-between gap-4 border-t border-[var(--brown)]/10 pt-2 text-base font-bold"><span>Total por unidade</span><span>{formatPrice(totalInCents / 100)}</span></div>
       </div>
       <label className="mt-5 grid max-w-40 gap-2 text-sm font-semibold">
