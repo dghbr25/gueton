@@ -81,7 +81,7 @@ export function HeaderV3({ logoSrc }: { logoSrc: string }) {
           </nav>
         </div>
 
-        <nav aria-label="Categorias da loja" className="hidden items-center gap-1 overflow-x-auto border-t border-[#7e97b3]/25 px-4 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:flex">
+        <nav aria-label="Categorias da loja" className="hidden flex-wrap items-center gap-1 border-t border-[#7e97b3]/25 px-4 py-2 lg:flex">
           <Link href="/catalogo" className="mr-2 shrink-0 rounded-full bg-[#dfc8a6] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#2c3e50] transition hover:bg-[#2c3e50] hover:text-[#dfc8a6]">Tudo</Link>
           {categories.map((category) => (
             <Link key={category} href={`/catalogo?categoria=${encodeURIComponent(category)}`} className="v3-nav-link relative shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wide text-[#2c3e50] transition hover:bg-[#c8d6e5]/60">

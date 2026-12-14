@@ -26,7 +26,7 @@ type HeaderProps = {
   anchorBase?: string;
 };
 
-export function Header({ showHero = true, classic = false, homeHref = "/", anchorBase = "/" }: HeaderProps) {
+export function Header({ showHero = false, classic = false, homeHref = "/", anchorBase = "/" }: HeaderProps) {
   if (!classic) return <HeaderV3 logoSrc={brandLogoSrc} />;
   return (
     <>
