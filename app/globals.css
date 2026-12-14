@@ -33,6 +33,59 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+.gueton-2027 {
+  --background: #f0f4f8;
+  --foreground: #2c3e50;
+  --cream: #f0f4f8;
+  --brown: #2c3e50;
+  --brown-soft: #4a6583;
+  --gold: #dfc8a6;
+  --blue: #4a6583;
+  --store-surface: #f0f4f8;
+  --store-surface-muted: #c8d6e5;
+  --store-surface-raised: #f0f4f8;
+  --store-product-surface: #c8d6e5;
+  --store-border: #7e97b3;
+  --store-badge: #7e97b3;
+  --store-price: #2c3e50;
+  --store-action-muted: #4a6583;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+@keyframes v3-idea-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.v3-idea {
+  animation: v3-idea-in 0.45s ease-out both;
+}
+
+.v3-nav-link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.75rem;
+  bottom: 0.15rem;
+  height: 2px;
+  border-radius: 2px;
+  background: #dfc8a6;
+  transform: scaleX(0);
+  transition: transform 0.25s ease;
+}
+
+.v3-nav-link:hover::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v3-idea { animation: none; }
+}
+
+.gueton-2027 .store-product-card:hover {
+  box-shadow: 0 16px 36px rgb(44 62 80 / 12%);
+}
+
 @layer base {
   :root[data-store-theme="minimal"] {
     --background: #fbf4e8;

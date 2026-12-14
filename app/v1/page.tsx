@@ -4,6 +4,7 @@ import { BookCarousel } from "@/components/BookCarousel";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ProductSection } from "@/components/ProductSection";
+import { StorefrontVersionSwitcher } from "@/components/StorefrontVersionSwitcher";
 import { WhatsAppButton } from "@/components/StoreTools";
 import { Suspense } from "react";
 import { products as staticProducts, type Product } from "@/lib/products";
@@ -70,7 +71,8 @@ async function HomeCatalog() {
 export default function Home() {
   return (
     <>
-      <Header />
+      <StorefrontVersionSwitcher activeVersion="v1" />
+      <Header classic homeHref="/v1" anchorBase="/v1" />
       <main>
         <BookCarousel />
         <Suspense fallback={<HomeCatalogView categories={fallbackCategories} products={staticProducts} />}>
@@ -154,7 +156,7 @@ export default function Home() {
           </form>
         </section>
       </main>
-      <Footer />
+      <Footer classic anchorBase="/v1" />
       <WhatsAppButton />
     </>
   );

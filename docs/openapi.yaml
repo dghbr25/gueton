@@ -16,6 +16,7 @@ tags:
   - name: Administration
   - name: Products
   - name: Stock
+  - name: Storefront
   - name: Orders
 paths:
   /api/admin/products:
@@ -534,6 +535,108 @@ paths:
           $ref: '#/components/responses/NotFound'
         '502':
           $ref: '#/components/responses/ProviderError'
+  /api/experiences:
+    get:
+      operationId: listPublicExperiences
+      tags: [Storefront]
+      summary: List which storefront experiences are enabled
+      description: Public. Exposes only availability, never editable content.
+      security: []
+      responses:
+        '200':
+          description: Experiences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicExperiencesResponse'
+        '503':
+          description: Experiences unavailable
+  /api/admin/experiences:
+    get:
+      operationId: listAdminExperiences
+      tags: [Storefront]
+      summary: List editable storefront experiences with their content
+      description: Experiences without saved customisation return the default content and enabled=true.
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Experiences
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminExperiencesResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/admin/experiences/{key}:
+    parameters:
+      - name: key
+        in: path
+        required: true
+        schema:
+          $ref: '#/components/schemas/ExperienceKey'
+    get:
+      operationId: getAdminExperience
+      tags: [Storefront]
+      summary: Read one storefront experience
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Experience
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExperienceResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: updateAdminExperience
+      tags: [Storefront]
+      summary: Save content and availability of a storefront experience
+      description: |
+        Images must use /gueton/ or /uploads/products/ paths (upload through
+        /api/admin/products/upload). Links must be internal paths or HTTPS URLs.
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ExperienceUpdateRequest'
+      responses:
+        '200':
+          description: Saved experience
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExperienceResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: resetAdminExperience
+      tags: [Storefront]
+      summary: Restore the default content of a storefront experience
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Default experience
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExperienceResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     SessionBearer:
@@ -1010,6 +1113,177 @@ components:
           type: string
         retryable:
           type: boolean
+    ExperienceKey:
+      type: string
+      enum: [v2, v3]
+    ExperienceImage:
+      type: [string, 'null']
+      maxLength: 300
+      pattern: '^/(gueton|uploads/products)/[^?\\]*$'
+      description: Local image path, or null for no image.
+    ExperienceLinkTarget:
+      type: string
+      maxLength: 300
+      description: Internal path starting with a single "/" or an HTTPS URL.
+    ExperienceCta:
+      type: object
+      additionalProperties: false
+      required: [label, href]
+      properties:
+        label: { type: string, minLength: 1, maxLength: 40 }
+        href: { $ref: '#/components/schemas/ExperienceLinkTarget' }
+    ExperienceHeading:
+      type: object
+      additionalProperties: false
+      required: [eyebrow, title]
+      properties:
+        eyebrow: { type: string, minLength: 1, maxLength: 60 }
+        title: { type: string, minLength: 1, maxLength: 100 }
+    V2ExperienceConfig:
+      type: object
+      additionalProperties: false
+      required: [intro, intents, banner, launches, promos]
+      properties:
+        intro: { $ref: '#/components/schemas/ExperienceHeading' }
+        intents:
+          type: array
+          minItems: 1
+          maxItems: 8
+          items:
+            type: object
+            additionalProperties: false
+            required: [name, query, image]
+            properties:
+              name: { type: string, minLength: 1, maxLength: 40 }
+              query: { type: string, minLength: 1, maxLength: 60, description: Catalog category opened on click. }
+              image: { $ref: '#/components/schemas/ExperienceImage' }
+        banner:
+          type: object
+          additionalProperties: false
+          required: [image, alt, href, cta]
+          properties:
+            image: { $ref: '#/components/schemas/ExperienceImage' }
+            alt: { type: string, minLength: 1, maxLength: 140 }
+            href: { $ref: '#/components/schemas/ExperienceLinkTarget' }
+            cta: { type: string, minLength: 1, maxLength: 40 }
+        launches: { $ref: '#/components/schemas/ExperienceHeading' }
+        promos:
+          type: array
+          maxItems: 4
+          items:
+            type: object
+            additionalProperties: false
+            required: [title, href, image, alt]
+            properties:
+              title: { type: string, minLength: 1, maxLength: 60 }
+              href: { $ref: '#/components/schemas/ExperienceLinkTarget' }
+              image: { $ref: '#/components/schemas/ExperienceImage' }
+              alt: { type: string, maxLength: 140 }
+    V3ExperienceConfig:
+      type: object
+      additionalProperties: false
+      required: [hero, collections, featured, cta]
+      properties:
+        hero:
+          type: object
+          additionalProperties: false
+          required: [badge, title, subtitle, primaryCta, secondaryCta, image, imageAlt, floatingLabel]
+          properties:
+            badge: { type: string, minLength: 1, maxLength: 40 }
+            title: { type: string, minLength: 1, maxLength: 120 }
+            subtitle: { type: string, minLength: 1, maxLength: 260 }
+            primaryCta: { $ref: '#/components/schemas/ExperienceCta' }
+            secondaryCta: { $ref: '#/components/schemas/ExperienceCta' }
+            image: { $ref: '#/components/schemas/ExperienceImage' }
+            imageAlt: { type: string, maxLength: 140 }
+            floatingLabel: { type: string, maxLength: 40, description: Empty hides the label. }
+        collections:
+          type: object
+          additionalProperties: false
+          required: [eyebrow, title, items]
+          properties:
+            eyebrow: { type: string, minLength: 1, maxLength: 60 }
+            title: { type: string, minLength: 1, maxLength: 100 }
+            items:
+              type: array
+              minItems: 1
+              maxItems: 8
+              items:
+                type: object
+                additionalProperties: false
+                required: [name, image]
+                properties:
+                  name: { type: string, minLength: 1, maxLength: 60, description: Catalog category name. }
+                  image: { $ref: '#/components/schemas/ExperienceImage' }
+        featured: { $ref: '#/components/schemas/ExperienceHeading' }
+        cta:
+          type: object
+          additionalProperties: false
+          required: [eyebrow, title, text, buttonLabel, whatsappMessage]
+          properties:
+            eyebrow: { type: string, minLength: 1, maxLength: 60 }
+            title: { type: string, minLength: 1, maxLength: 120 }
+            text: { type: string, minLength: 1, maxLength: 260 }
+            buttonLabel: { type: string, minLength: 1, maxLength: 40 }
+            whatsappMessage: { type: string, minLength: 1, maxLength: 200 }
+    ExperienceUpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [enabled, config]
+      properties:
+        enabled: { type: boolean }
+        config:
+          oneOf:
+            - $ref: '#/components/schemas/V2ExperienceConfig'
+            - $ref: '#/components/schemas/V3ExperienceConfig'
+          description: Must match the schema of the experience named in the path.
+    Experience:
+      type: object
+      required: [key, enabled, config]
+      properties:
+        key: { $ref: '#/components/schemas/ExperienceKey' }
+        enabled: { type: boolean }
+        config:
+          oneOf:
+            - $ref: '#/components/schemas/V2ExperienceConfig'
+            - $ref: '#/components/schemas/V3ExperienceConfig'
+    ExperienceResponse:
+      type: object
+      required: [data, requestId]
+      properties:
+        data: { $ref: '#/components/schemas/Experience' }
+        requestId: { type: string }
+    AdminExperiencesResponse:
+      type: object
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          required: [experiences]
+          properties:
+            experiences:
+              type: array
+              items: { $ref: '#/components/schemas/Experience' }
+        requestId: { type: string }
+    PublicExperiencesResponse:
+      type: object
+      required: [data, requestId]
+      properties:
+        data:
+          type: object
+          required: [experiences]
+          properties:
+            experiences:
+              type: array
+              items:
+                type: object
+                required: [key, label, href, enabled]
+                properties:
+                  key: { $ref: '#/components/schemas/ExperienceKey' }
+                  label: { type: string }
+                  href: { type: string }
+                  enabled: { type: boolean }
+        requestId: { type: string }
   responses:
     BadRequest:
       description: Invalid request
