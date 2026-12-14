@@ -20,7 +20,7 @@ export const brandLogoSrc = "/gueton/brand-2027-logo.png";
 
 type HeaderProps = {
   showHero?: boolean;
-  // Quando true, usa o cabeçalho clássico (V1/V2); por padrão usa o da marca Gueton 2027.
+  // Quando true, usa o cabeçalho clássico da V2; por padrão usa o da marca Gueton 2027.
   classic?: boolean;
   homeHref?: string;
   anchorBase?: string;

@@ -3,7 +3,7 @@ import Image from "next/image";
 import { brandLogoSrc } from "@/components/Header";
 
 type FooterProps = {
-  // Rodapé clássico (V1/V2) mantém o logo anterior.
+  // O modo clássico da V2 mantém o logo anterior.
   classic?: boolean;
   anchorBase?: string;
 };

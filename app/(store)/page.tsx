@@ -7,9 +7,8 @@ import { Header } from "@/components/Header";
 import { WhatsAppButton } from "@/components/StoreTools";
 import type { V3Config } from "@/lib/contracts/experiences";
 import { getExperience } from "@/lib/experiences";
-import { formatPrice, products } from "@/lib/products";
-
-const featuredProducts = products.slice(0, 4);
+import { formatPrice, type Product } from "@/lib/products";
+import { getStorefrontProducts } from "@/lib/storefront";
 const palette = [
   ["#2C3E50", "Azul Noturno"],
   ["#4A6583", "Azul Ardósia"],
@@ -52,7 +51,7 @@ function CollectionGrid({ config }: { config: V3Config["collections"] }) {
   );
 }
 
-function FeaturedProducts({ config }: { config: V3Config["featured"] }) {
+function FeaturedProducts({ config, products }: { config: V3Config["featured"]; products: Product[] }) {
   return (
     <section className="bg-[var(--store-surface)] px-4 py-14 sm:px-8 lg:py-20" aria-labelledby="featured-title">
       <div className="mx-auto max-w-6xl">
@@ -64,7 +63,7 @@ function FeaturedProducts({ config }: { config: V3Config["featured"] }) {
           <Link href="/catalogo" className="shrink-0 text-sm font-bold text-[var(--brown)] underline underline-offset-4">Ver todos</Link>
         </div>
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredProducts.map((product) => (
+          {products.map((product) => (
             <article key={product.slug} className="group">
               <Link href={`/produto/${product.slug}`} className="block">
                 <div className="relative aspect-square overflow-hidden rounded-2xl bg-[var(--store-product-surface)]">
@@ -85,7 +84,7 @@ function FeaturedProducts({ config }: { config: V3Config["featured"] }) {
   );
 }
 
-function V3Content({ config }: { config: V3Config }) {
+function V3Content({ config, products }: { config: V3Config; products: Product[] }) {
   const { hero, cta } = config;
   return (
     <main>
@@ -127,41 +126,25 @@ function V3Content({ config }: { config: V3Config }) {
         </div>
       </section>
       <CollectionGrid config={config.collections} />
-      <FeaturedProducts config={config.featured} />
+      <FeaturedProducts config={config.featured} products={products} />
       <section id="sobre" className="scroll-mt-28 px-4 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto grid max-w-6xl gap-8 rounded-3xl border border-[var(--store-border)]/50 bg-[var(--store-surface)] p-7 sm:p-10 lg:grid-cols-[.8fr_1.2fr] lg:p-12">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.22em] text-[var(--brown-soft)]">Sobre a Gueton</p>
-            <h2 className="mt-3 font-serif text-3xl font-semibold">Personalização que transforma ideias em produtos com significado.</h2>
+            <p className="text-xs font-bold uppercase tracking-[.22em] text-[var(--brown-soft)]">{config.about.eyebrow}</p>
+            <h2 className="mt-3 font-serif text-3xl font-semibold">{config.about.title}</h2>
           </div>
           <div className="space-y-4 leading-7 text-[var(--brown-soft)]">
-            <p>
-              Desenvolvemos produtos personalizados para pessoas, empresas, escolas, igrejas,
-              profissionais e instituições. Cada projeto é pensado com cuidado, atenção aos
-              detalhes e acabamento de qualidade.
-            </p>
-            <p>
-              Nossas peças são produzidas de acordo com cada projeto. Para itens personalizados,
-              o prazo de produção é de até 20 dias úteis após a aprovação da arte e/ou confirmação
-              do pedido, conforme as condições de cada produto.
-            </p>
-            <p>
-              O prazo de produção é diferente do prazo de transporte. A modalidade de envio e o
-              prazo de entrega devem ser confirmados no atendimento.
-            </p>
+            {config.about.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
         </div>
       </section>
       <section id="empresas" className="scroll-mt-28 bg-[var(--store-surface-muted)] px-4 py-14 sm:px-8 lg:py-20">
         <div className="mx-auto max-w-4xl text-center">
-          <p className="text-xs font-bold uppercase tracking-[.22em] text-[var(--brown-soft)]">Projetos em quantidade</p>
-          <h2 className="mt-3 font-serif text-3xl font-semibold">Personalizados para empresas e igrejas</h2>
-          <p className="mx-auto mt-4 max-w-2xl leading-7 text-[var(--brown-soft)]">
-            Desenvolvemos produtos personalizados para empresas, escolas, igrejas e instituições.
-            Envie sua ideia para avaliarmos as possibilidades, quantidades e prazo do seu projeto.
-          </p>
+          <p className="text-xs font-bold uppercase tracking-[.22em] text-[var(--brown-soft)]">{config.companies.eyebrow}</p>
+          <h2 className="mt-3 font-serif text-3xl font-semibold">{config.companies.title}</h2>
+          <p className="mx-auto mt-4 max-w-2xl leading-7 text-[var(--brown-soft)]">{config.companies.text}</p>
           <a href="#contato" className="mt-7 inline-block rounded-full bg-[var(--brown)] px-6 py-3 text-sm font-bold text-[var(--cream)] transition hover:bg-[var(--blue)]">
-            Solicitar um orçamento
+            {config.companies.buttonLabel}
           </a>
         </div>
       </section>
@@ -180,14 +163,11 @@ function V3Content({ config }: { config: V3Config }) {
       <section id="contato" className="scroll-mt-28 bg-[var(--brown)] px-4 py-14 text-[var(--cream)] sm:px-8 lg:py-20">
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1.2fr_.8fr] lg:items-center">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[.22em] text-[var(--cream)]/70">Fale com a Gueton</p>
-            <h2 className="mt-3 font-serif text-3xl font-semibold">Conte o que você imaginou.</h2>
-            <p className="mt-4 max-w-xl leading-7 text-[var(--cream)]/80">
-              Para projetos personalizados, pedidos em quantidade e dúvidas sobre materiais,
-              pagamento ou envio, fale diretamente com nosso atendimento.
-            </p>
+            <p className="text-xs font-bold uppercase tracking-[.22em] text-[var(--cream)]/70">{config.contact.eyebrow}</p>
+            <h2 className="mt-3 font-serif text-3xl font-semibold">{config.contact.title}</h2>
+            <p className="mt-4 max-w-xl leading-7 text-[var(--cream)]/80">{config.contact.text}</p>
             <a
-              href="https://wa.me/5521966377435?text=Ol%C3%A1%21%20Quero%20solicitar%20um%20or%C3%A7amento%20para%20um%20produto%20personalizado."
+              href={`https://wa.me/5521966377435?text=${encodeURIComponent(config.contact.whatsappMessage)}`}
               target="_blank"
               rel="noreferrer"
               className="mt-7 inline-block rounded-full bg-[var(--gold)] px-6 py-3 text-sm font-bold text-[var(--brown)] transition hover:bg-[var(--cream)]"
@@ -197,11 +177,8 @@ function V3Content({ config }: { config: V3Config }) {
           </div>
           <div className="rounded-3xl bg-[var(--cream)]/10 p-6 text-sm leading-7">
             <h3 className="font-bold">Atendimento</h3>
-            <p className="mt-3 text-[var(--cream)]/80">Segunda a sexta: 9h às 18h</p>
-            <p className="text-[var(--cream)]/80">Sábado: 9h às 12h</p>
-            <a href="mailto:guetonpersonalizados@gmail.com" className="mt-3 block underline underline-offset-4">
-              guetonpersonalizados@gmail.com
-            </a>
+            <p className="mt-3 text-[var(--cream)]/80">{config.contact.hours}</p>
+            <a href={`mailto:${config.contact.email}`} className="mt-3 block underline underline-offset-4">{config.contact.email}</a>
             <p className="mt-5 font-bold">Pagamentos</p>
             <p className="text-[var(--cream)]/80">Consulte as modalidades disponíveis no atendimento.</p>
             <p className="mt-5 font-bold">Envios</p>
@@ -216,8 +193,12 @@ function V3Content({ config }: { config: V3Config }) {
 async function V3Experience() {
   const { enabled, config } = await getExperience("v3");
   // Com a experiência principal desativada no admin, a loja volta para a V1.
-  if (!enabled) redirect("/v1");
-  return <V3Content config={config} />;
+  if (!enabled) redirect("/v2");
+  const allProducts = await getStorefrontProducts();
+  const products = config.featured.productSlugs
+    .map((slug) => allProducts.find((product) => product.slug === slug))
+    .filter((product): product is Product => Boolean(product));
+  return <V3Content config={config} products={products.length ? products : allProducts.slice(0, 4)} />;
 }
 
 export default function Home() {

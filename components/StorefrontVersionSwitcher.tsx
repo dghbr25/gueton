@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-type StorefrontVersion = "v1" | "v2" | "v3";
+type StorefrontVersion = "v2" | "v3";
 
 const allVersions: { id: StorefrontVersion; label: string; href: string }[] = [
-  { id: "v1", label: "V1 clássica", href: "/v1" },
   { id: "v2", label: "V2 editorial", href: "/v2" },
   { id: "v3", label: "Principal · Gueton 2027", href: "/" },
 ];

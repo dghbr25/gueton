@@ -3,48 +3,9 @@ import { Header } from "@/components/Header";
 import { ProductCard } from "@/components/ProductCard";
 import { getStorefrontCategories, getStorefrontProducts } from "@/lib/storefront";
 import type { Metadata } from "next";
-import Image from "next/image";
 
 export const metadata: Metadata = { title: "Catálogo | Gueton" };
 export const instant = false;
-
-const categoryBanners: Record<string, { src: string; alt: string; aspect: string }> = {
-  personalizados: {
-    src: "/gueton/marketing/gueton-banner-desktop-wide.png",
-    alt: "Produtos personalizados Gueton",
-    aspect: "aspect-[1624/184]",
-  },
-  kits: {
-    src: "/gueton/marketing/gueton-banner-mobile-card.png",
-    alt: "Kits de presentes personalizados Gueton",
-    aspect: "aspect-[537/268]",
-  },
-  "personalizados em 3d": {
-    src: "/gueton/products/garrafas/garrafa-03.png",
-    alt: "Produto personalizado apresentado pela Gueton",
-    aspect: "aspect-[537/268]",
-  },
-  "empresas e igrejas": {
-    src: "/gueton/products/canecas/caneca-12.png",
-    alt: "Caneca personalizada para projetos corporativos e institucionais",
-    aspect: "aspect-[537/268]",
-  },
-  "linha maternidade": {
-    src: "/gueton/kit-isabela.png",
-    alt: "Kit personalizado para maternidade",
-    aspect: "aspect-[537/268]",
-  },
-  papelaria: {
-    src: "/gueton/caderno-tucano.png",
-    alt: "Papelaria personalizada Gueton",
-    aspect: "aspect-[537/268]",
-  },
-  presentes: {
-    src: "/gueton/marketing/gueton-banner-desktop-hero.png",
-    alt: "Presentes personalizados Gueton",
-    aspect: "aspect-[537/268]",
-  },
-};
 
 type CatalogSearchParams = {
   q?: string;
@@ -58,7 +19,6 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
   const query = q?.trim().toLocaleLowerCase("pt-BR") ?? "";
   const category = categoria?.trim().toLocaleLowerCase("pt-BR") ?? "";
   const normalizedCategory = category === "canecas" || category === "canecas e garrafas" ? "canecas e garrafas" : category;
-  const categoryBanner = categoryBanners[normalizedCategory];
   const sort = ordenar === "nome" || ordenar === "menor-preco" || ordenar === "maior-preco" || ordenar === "avaliacao" ? ordenar : "relevancia";
   const filtered = products.filter((product) => {
     const matchesQuery =
@@ -93,18 +53,6 @@ export default async function Catalogo({ searchParams }: { searchParams: Promise
         <p className="text-sm font-bold uppercase tracking-widest text-[var(--gold)]">Catálogo</p>
         <h1 className="mt-3 text-4xl font-bold sm:text-6xl">Feito para ser lembrado.</h1>
         <p className="mt-5 max-w-xl text-lg text-[var(--brown-soft)]">Escolha uma peça e imagine seu jeito de personalizar.</p>
-        {categoryBanner && (
-          <div className="relative mt-8 overflow-hidden rounded-[2rem]">
-            <Image
-              src={categoryBanner.src}
-              alt={categoryBanner.alt}
-              width={1624}
-              height={285}
-              sizes="(max-width: 1280px) 100vw, 1152px"
-              className={`${categoryBanner.aspect} h-auto w-full object-cover`}
-            />
-          </div>
-        )}
         <div className="mt-8 flex flex-col gap-4 rounded-3xl border border-[var(--brown)]/10 bg-white/50 p-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap gap-2">
           {filters.map((filter) => {

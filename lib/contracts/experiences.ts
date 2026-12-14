@@ -30,7 +30,10 @@ export type V3Config = {
     floatingLabel: string;
   };
   collections: { eyebrow: string; title: string; items: Array<{ name: string; image: string | null }> };
-  featured: { eyebrow: string; title: string };
+  featured: { eyebrow: string; title: string; productSlugs: string[] };
+  about: { eyebrow: string; title: string; paragraphs: string[] };
+  companies: { eyebrow: string; title: string; text: string; buttonLabel: string };
+  contact: { eyebrow: string; title: string; text: string; email: string; hours: string; whatsappMessage: string };
   cta: { eyebrow: string; title: string; text: string; buttonLabel: string; whatsappMessage: string };
 };
 
@@ -91,7 +94,34 @@ export function getDefaultConfig<K extends ExperienceKey>(key: K): ExperienceCon
           { name: "Canecas e Garrafas", image: null },
         ],
       },
-      featured: { eyebrow: "Peças escolhidas com carinho", title: "Destaques Gueton" },
+      featured: {
+        eyebrow: "Peças escolhidas com carinho",
+        title: "Destaques Gueton",
+        productSlugs: ["caneca-afeto", "caneca-amor-em-detalhes", "caderno-personalizado", "quadro-memoria"],
+      },
+      about: {
+        eyebrow: "Sobre a Gueton",
+        title: "Personalização que transforma ideias em produtos com significado.",
+        paragraphs: [
+          "Desenvolvemos produtos personalizados para pessoas, empresas, escolas, igrejas, profissionais e instituições. Cada projeto é pensado com cuidado, atenção aos detalhes e acabamento de qualidade.",
+          "Nossas peças são produzidas de acordo com cada projeto. Para itens personalizados, o prazo de produção é de até 20 dias úteis após a aprovação da arte e/ou confirmação do pedido, conforme as condições de cada produto.",
+          "O prazo de produção é diferente do prazo de transporte. A modalidade de envio e o prazo de entrega devem ser confirmados no atendimento.",
+        ],
+      },
+      companies: {
+        eyebrow: "Projetos em quantidade",
+        title: "Personalizados para empresas e igrejas",
+        text: "Desenvolvemos produtos personalizados para empresas, escolas, igrejas e instituições. Envie sua ideia para avaliarmos as possibilidades, quantidades e prazo do seu projeto.",
+        buttonLabel: "Solicitar um orçamento",
+      },
+      contact: {
+        eyebrow: "Fale com a Gueton",
+        title: "Conte o que você imaginou.",
+        text: "Para projetos personalizados, pedidos em quantidade e dúvidas sobre materiais, pagamento ou envio, fale diretamente com nosso atendimento.",
+        email: "guetonpersonalizados@gmail.com",
+        hours: "Segunda a sexta: 9h às 18h · Sábado: 9h às 12h",
+        whatsappMessage: "Olá! Quero solicitar um orçamento para um produto personalizado.",
+      },
       cta: {
         eyebrow: "Um projeto com a sua identidade",
         title: "Sua ideia merece virar algo especial.",
@@ -208,7 +238,30 @@ function parseV3(input: unknown): V3Config {
         return { name: text(record.name, `collections.items[${index}].name`, 60), image: image(record.image, `collections.items[${index}].image`) };
       }),
     },
-    featured: { eyebrow: text(featured.eyebrow, "featured.eyebrow", 60), title: text(featured.title, "featured.title", 100) },
+    featured: {
+      eyebrow: text(featured.eyebrow, "featured.eyebrow", 60),
+      title: text(featured.title, "featured.title", 100),
+      productSlugs: list(featured.productSlugs, "featured.productSlugs", 1, 8).map((slug, index) => text(slug, `featured.productSlugs[${index}]`, 120)),
+    },
+    about: {
+      eyebrow: text(obj(root.about, "about").eyebrow, "about.eyebrow", 60),
+      title: text(obj(root.about, "about").title, "about.title", 140),
+      paragraphs: list(obj(root.about, "about").paragraphs, "about.paragraphs", 1, 5).map((paragraph, index) => text(paragraph, `about.paragraphs[${index}]`, 500)),
+    },
+    companies: {
+      eyebrow: text(obj(root.companies, "companies").eyebrow, "companies.eyebrow", 60),
+      title: text(obj(root.companies, "companies").title, "companies.title", 140),
+      text: text(obj(root.companies, "companies").text, "companies.text", 500),
+      buttonLabel: text(obj(root.companies, "companies").buttonLabel, "companies.buttonLabel", 60),
+    },
+    contact: {
+      eyebrow: text(obj(root.contact, "contact").eyebrow, "contact.eyebrow", 60),
+      title: text(obj(root.contact, "contact").title, "contact.title", 140),
+      text: text(obj(root.contact, "contact").text, "contact.text", 500),
+      email: text(obj(root.contact, "contact").email, "contact.email", 160),
+      hours: text(obj(root.contact, "contact").hours, "contact.hours", 200),
+      whatsappMessage: text(obj(root.contact, "contact").whatsappMessage, "contact.whatsappMessage", 240),
+    },
     cta: {
       eyebrow: text(cta.eyebrow, "cta.eyebrow", 60),
       title: text(cta.title, "cta.title", 120),

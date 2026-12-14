@@ -13,6 +13,7 @@ import {
 
 type Path = Array<string | number>;
 type Draft = { enabled: boolean; config: unknown };
+type AdminProduct = { slug: string; name: string; status: string };
 
 const bundledImages = [
   "gueton-banner-campanha-01.png", "gueton-banner-campanha-02.png", "gueton-banner-campanha-03.png",
@@ -134,6 +135,38 @@ function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   return <button type="button" onClick={onClick} className="justify-self-start rounded-full border border-[var(--brown)]/25 px-4 py-2 text-xs font-bold hover:bg-[#f5f0e8]">+ {label}</button>;
 }
 
+function ProductHighlights({ api, config, products }: { api: EditorApi; config: ExperienceConfigMap["v3"]; products: AdminProduct[] }) {
+  return (
+    <Card title="Produtos em destaque">
+      <p className="text-xs font-normal text-[var(--brown-soft)]">Escolha até 8 produtos cadastrados. Eles aparecem na ordem selecionada na home principal.</p>
+      {config.featured.productSlugs.map((slug, index) => (
+        <div key={`${slug}-${index}`} className="flex items-center gap-3">
+          <span className="w-6 text-sm font-bold text-[var(--brown-soft)]">{index + 1}.</span>
+          <select
+            value={slug}
+            onChange={(event) => {
+              const next = [...config.featured.productSlugs];
+              next[index] = event.target.value;
+              api.set(["featured", "productSlugs"], next);
+            }}
+            className={inputClass}
+          >
+            {products.map((product) => <option key={product.slug} value={product.slug}>{product.name} ({product.slug})</option>)}
+          </select>
+          {config.featured.productSlugs.length > 1 && <button type="button" onClick={() => api.remove(["featured", "productSlugs"], index)} className="text-xs font-bold text-red-700 underline">Remover</button>}
+        </div>
+      ))}
+      {config.featured.productSlugs.length < 8 && (
+        <AddButton
+          label="Adicionar produto"
+          onClick={() => api.add(["featured", "productSlugs"], products.find((product) => !config.featured.productSlugs.includes(product.slug))?.slug ?? products[0]?.slug ?? "")}
+        />
+      )}
+      {!products.length && <p className="text-sm text-amber-800">Nenhum produto cadastrado foi encontrado. Cadastre produtos antes de escolher os destaques.</p>}
+    </Card>
+  );
+}
+
 function V2Form({ api, config }: { api: EditorApi; config: ExperienceConfigMap["v2"] }) {
   return (
     <>
@@ -185,7 +218,7 @@ function V2Form({ api, config }: { api: EditorApi; config: ExperienceConfigMap["
   );
 }
 
-function V3Form({ api, config }: { api: EditorApi; config: ExperienceConfigMap["v3"] }) {
+function V3Form({ api, config, products }: { api: EditorApi; config: ExperienceConfigMap["v3"]; products: AdminProduct[] }) {
   return (
     <>
       <Card title="Destaque principal (topo da página)">
@@ -217,11 +250,29 @@ function V3Form({ api, config }: { api: EditorApi; config: ExperienceConfigMap["
         ))}
         {config.collections.items.length < 8 && <AddButton label="Adicionar coleção" onClick={() => api.add(["collections", "items"], { name: "Presentes", image: null })} />}
       </Card>
-      <Card title="Destaques de produtos">
+      <ProductHighlights api={api} config={config} products={products} />
+      <Card title="Sobre a Gueton">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Text api={api} path={["featured", "eyebrow"]} label="Texto de apoio" />
-          <Text api={api} path={["featured", "title"]} label="Título" />
+          <Text api={api} path={["about", "eyebrow"]} label="Texto de apoio" />
+          <Text api={api} path={["about", "title"]} label="Título" />
         </div>
+        {config.about.paragraphs.map((_, index) => <Text key={index} api={api} path={["about", "paragraphs", index]} label={`Parágrafo ${index + 1}`} multiline />)}
+      </Card>
+      <Card title="Empresas e igrejas">
+        <Text api={api} path={["companies", "eyebrow"]} label="Texto de apoio" />
+        <Text api={api} path={["companies", "title"]} label="Título" />
+        <Text api={api} path={["companies", "text"]} label="Texto" multiline />
+        <Text api={api} path={["companies", "buttonLabel"]} label="Texto do botão" />
+      </Card>
+      <Card title="Contato">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Text api={api} path={["contact", "eyebrow"]} label="Texto de apoio" />
+          <Text api={api} path={["contact", "title"]} label="Título" />
+          <Text api={api} path={["contact", "email"]} label="E-mail" />
+          <Text api={api} path={["contact", "hours"]} label="Horário de atendimento" />
+        </div>
+        <Text api={api} path={["contact", "text"]} label="Texto" multiline />
+        <Text api={api} path={["contact", "whatsappMessage"]} label="Mensagem pré-preenchida no WhatsApp" />
       </Card>
       <Card title="Chamada final (WhatsApp)">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -241,6 +292,7 @@ export default function ExperienciasAdmin() {
   const [active, setActive] = useState<ExperienceKey>("v3");
   const [message, setMessage] = useState("Carregando experiências...");
   const [saving, setSaving] = useState(false);
+  const [products, setProducts] = useState<AdminProduct[]>([]);
 
   const load = useCallback(async () => {
     const response = await fetch("/api/admin/experiences", { headers: authHeaders() });
@@ -250,6 +302,9 @@ export default function ExperienciasAdmin() {
     for (const record of payload.data.experiences as ExperienceRecord[]) next[record.key] = { enabled: record.enabled, config: record.config };
     setDrafts(next);
     setMessage("");
+    const productsResponse = await fetch("/api/admin/products", { headers: authHeaders() });
+    const productsPayload = await productsResponse.json().catch(() => null);
+    if (productsResponse.ok) setProducts(productsPayload.data.filter((product: AdminProduct) => product.status === "ACTIVE"));
   }, []);
 
   useEffect(() => { const timer = window.setTimeout(() => void load(), 0); return () => window.clearTimeout(timer); }, [load]);
@@ -326,7 +381,7 @@ export default function ExperienciasAdmin() {
             </p>
           </Card>
 
-          {active === "v2" ? <V2Form api={api} config={draft.config as ExperienceConfigMap["v2"]} /> : <V3Form api={api} config={draft.config as ExperienceConfigMap["v3"]} />}
+          {active === "v2" ? <V2Form api={api} config={draft.config as ExperienceConfigMap["v2"]} /> : <V3Form api={api} config={draft.config as ExperienceConfigMap["v3"]} products={products} />}
 
           <div className="sticky bottom-4 flex flex-wrap items-center gap-3 rounded-2xl bg-white/95 p-4 shadow-lg backdrop-blur">
             <button type="button" disabled={saving} onClick={() => void save()} className="rounded-full bg-[var(--brown)] px-6 py-3 font-bold text-[var(--cream)] disabled:opacity-60">{saving ? "Salvando..." : "Salvar alterações"}</button>
