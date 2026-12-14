@@ -40,23 +40,6 @@ function V2Content({ config }: { config: V2Config }) {
         </div>
       </section>
 
-      {config.banner.image && (
-        <section className="mx-auto max-w-6xl px-4 py-8 sm:px-8 lg:py-12">
-          <Link href={config.banner.href} className="group relative block overflow-hidden rounded-2xl bg-[#eee8e2]">
-            <Image
-              src={config.banner.image}
-              alt={config.banner.alt}
-              width={1624}
-              height={500}
-              sizes="(max-width: 1280px) 100vw, 1152px"
-              className="h-auto min-h-[220px] w-full object-cover transition duration-500 group-hover:scale-[1.015] sm:min-h-0"
-              priority
-            />
-            <span className="absolute bottom-5 left-5 rounded-md bg-[var(--brown)] px-5 py-3 text-sm font-bold text-white shadow-lg sm:bottom-8 sm:left-8">{config.banner.cta}</span>
-          </Link>
-        </section>
-      )}
-
       <section className="bg-white px-4 py-10 sm:px-8 lg:py-14" aria-labelledby="launches-title">
         <div className="mx-auto max-w-6xl">
           <div className="flex items-end justify-between gap-4">

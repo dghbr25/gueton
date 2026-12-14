@@ -2,8 +2,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { HeaderCategories } from "@/components/HeaderCategories";
 import { HeaderV3 } from "@/components/HeaderV3";
-import { HeroBannerMode } from "@/components/HeroBannerMode";
-import { StoreCampaignToggle } from "@/components/StoreCampaignToggle";
 import { StoreThemeToggle } from "@/components/StoreThemeToggle";
 
 const categories = [
@@ -26,7 +24,7 @@ type HeaderProps = {
   anchorBase?: string;
 };
 
-export function Header({ showHero = false, classic = false, homeHref = "/", anchorBase = "/" }: HeaderProps) {
+export function Header({ classic = false, homeHref = "/", anchorBase = "/" }: HeaderProps) {
   if (!classic) return <HeaderV3 logoSrc={brandLogoSrc} />;
   return (
     <>
@@ -89,37 +87,6 @@ export function Header({ showHero = false, classic = false, homeHref = "/", anch
         </div>
       </header>
 
-      {showHero && (
-        <>
-          <StoreCampaignToggle />
-          <HeroBannerMode>
-            <div className="mt-0 overflow-hidden border-b border-[var(--brown)]/15 bg-[var(--store-surface-raised)]">
-              <div className="mx-auto max-w-6xl px-4 py-3 sm:px-8">
-                <div className="overflow-hidden rounded-[1.8rem] border border-[var(--store-border)] bg-white/40">
-                  <Image
-                    src="/gueton/marketing/gueton-banner-desktop-hero.png"
-                    alt="Presentes personalizados Gueton feitos com significado"
-                    width={1536}
-                    height={768}
-                    priority
-                    sizes="(max-width: 1280px) 100vw, 1152px"
-                    className="hidden h-auto w-full lg:block"
-                  />
-                  <Image
-                    src="/gueton/marketing/gueton-banner-mobile-wide.png"
-                    alt="Presentes personalizados Gueton feitos com significado"
-                    width={1536}
-                    height={768}
-                    priority
-                    sizes="100vw"
-                    className="h-auto w-full lg:hidden"
-                  />
-                </div>
-              </div>
-            </div>
-          </HeroBannerMode>
-        </>
-      )}
     </>
   );
 }

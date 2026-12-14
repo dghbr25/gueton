@@ -88,7 +88,7 @@ export function HeaderV3({ logoSrc }: { logoSrc: string }) {
               {category}
             </Link>
           ))}
-          <span className="ml-auto flex shrink-0 items-center gap-4 pl-4 text-xs font-semibold text-[#4a6583]">
+          <span className="basis-full flex items-center justify-end gap-4 border-t border-[#7e97b3]/15 pt-1 text-xs font-semibold text-[#4a6583]">
             <Link href="/#sobre" className="hover:text-[#2c3e50]">Sobre</Link>
             <Link href="/#contato" className="hover:text-[#2c3e50]">Contato</Link>
           </span>
