@@ -54,7 +54,7 @@ export function ProductCard({ product }: { product: Product }) {
       </Link>
       <Link
         href={`/produto/${product.slug}`}
-        className="mt-5 block rounded-md bg-[var(--store-action-muted)] px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-[var(--brown)]"
+        className="mt-auto block rounded-md bg-[var(--store-action-muted)] px-4 py-3 text-center text-sm font-bold text-white transition hover:bg-[var(--brown)]"
       >
         Mais detalhes
       </Link>
