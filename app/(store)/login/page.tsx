@@ -28,7 +28,7 @@ export default function LoginPage() {
       return;
     }
     window.localStorage.setItem("gueton-session-token", body.data.token);
-    router.push("/conta");
+    router.push(["ADMIN", "OPERATOR"].includes(body.data.user.role) ? "/admin" : "/conta");
   }
 
   return (
