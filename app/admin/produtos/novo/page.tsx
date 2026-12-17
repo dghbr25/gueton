@@ -1,6 +1,8 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import { CustomizationBuilder } from "@/components/CustomizationBuilder";
+import type { CustomizationField } from "@/lib/product-customization";
 
 export default function NovoProduto() {
   const [message, setMessage] = useState("");
@@ -8,6 +10,7 @@ export default function NovoProduto() {
   const [uploading, setUploading] = useState(false);
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
   const [categories, setCategories] = useState<Array<{ id: string; name: string }>>([]);
+  const [customizationOptions, setCustomizationOptions] = useState<CustomizationField[]>([]);
 
   useEffect(() => {
     const token = localStorage.getItem("gueton-session-token");
@@ -58,19 +61,10 @@ export default function NovoProduto() {
     const form = new FormData(event.currentTarget);
     const imageUrls = [...uploadedImages, ...String(form.get("imageUrls") ?? "").split("\n").map((value) => value.trim()).filter(Boolean)];
     const token = localStorage.getItem("gueton-session-token");
-    const customizationRaw = String(form.get("customizationOptions") ?? "").trim();
-    let customizationOptions;
-    try {
-      customizationOptions = customizationRaw ? JSON.parse(customizationRaw) : undefined;
-    } catch {
-      setSaving(false);
-      setMessage("As opções de personalização precisam estar em formato JSON válido.");
-      return;
-    }
     const response = await fetch("/api/admin/products", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ slug: form.get("slug"), name: form.get("name"), description: form.get("description"), categoryId: form.get("categoryId"), section: form.get("section"), sku: form.get("sku"), priceInCents: Math.round(Number(form.get("price")) * 100), quantity: Number(form.get("quantity")), productionDays: Number(form.get("productionDays")), imageUrls, customizationOptions }),
+      body: JSON.stringify({ slug: form.get("slug"), name: form.get("name"), description: form.get("description"), categoryId: form.get("categoryId"), section: form.get("section"), sku: form.get("sku"), priceInCents: Math.round(Number(form.get("price")) * 100), quantity: Number(form.get("quantity")), productionDays: Number(form.get("productionDays")), imageUrls, customizationOptions: customizationOptions.length ? customizationOptions : undefined }),
     });
     const payload = await response.json().catch(() => null);
     setSaving(false);
@@ -78,6 +72,7 @@ export default function NovoProduto() {
     if (response.ok) {
       event.currentTarget.reset();
       setUploadedImages([]);
+      setCustomizationOptions([]);
     }
   }
 
@@ -101,8 +96,7 @@ export default function NovoProduto() {
         <label className="grid gap-2 text-sm font-semibold">Upload de imagens<input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple disabled={uploading} onChange={(event) => { for (const file of Array.from(event.target.files ?? [])) void uploadImage(file); }} className="rounded-xl border p-3 font-normal" /><span className="text-xs font-normal text-[var(--brown-soft)]">JPEG, PNG, WebP ou GIF; até 5 MB por arquivo.</span></label>
         {uploadedImages.length > 0 && <div className="grid gap-2 text-sm"><strong>Imagens enviadas</strong>{uploadedImages.map((url) => <div key={url} className="flex items-center gap-3"><img src={url} alt="" className="h-12 w-12 rounded object-cover" /><span className="truncate">{url}</span></div>)}</div>}
         <label className="grid gap-2 text-sm font-semibold">URLs adicionais<textarea name="imageUrls" rows={3} className="rounded-xl border p-3 font-normal" placeholder="https://storage.example/imagem-2.png" /><span className="text-xs font-normal text-[var(--brown-soft)]">Opcional. Uma URL HTTPS por linha.</span></label>
-        <button disabled={saving || uploading} className="rounded-full bg-[var(--brown)] px-5 py-3 font-bold text-[var(--cream)] disabled:opacity-60">{saving ? "Salvando..." : uploading ? "Enviando imagens..." : "Cadastrar produto"}</button>
-        <label className="grid gap-2 text-sm font-semibold">Opções de personalização (JSON)<textarea name="customizationOptions" rows={10} className="rounded-xl border p-3 font-mono text-xs font-normal" placeholder={'[{"id":"nome","label":"Nome para personalizar","type":"text","required":true,"maxLength":30},{"id":"acabamento","label":"Acabamento","type":"radio","required":true,"options":[{"value":"fosco","label":"Fosco"},{"value":"brilho","label":"Brilho","priceAdjustmentInCents":1500}]}]'} /><span className="text-xs font-normal text-[var(--brown-soft)]">Tipos aceitos: select, radio, text, textarea e checkbox. Acréscimos são informados em centavos.</span></label>
+        <CustomizationBuilder value={customizationOptions} onChange={setCustomizationOptions} />
         <button disabled={saving || uploading} className="rounded-full bg-[var(--brown)] px-5 py-3 font-bold text-[var(--cream)] disabled:opacity-60">{saving ? "Salvando..." : uploading ? "Enviando imagens..." : "Cadastrar produto"}</button>
         {message && <p role="status" className="text-sm text-[var(--brown-soft)]">{message}</p>}
       </form>
