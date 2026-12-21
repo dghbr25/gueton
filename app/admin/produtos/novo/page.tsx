@@ -64,7 +64,7 @@ export default function NovoProduto() {
     const response = await fetch("/api/admin/products", {
       method: "POST",
       headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      body: JSON.stringify({ slug: form.get("slug"), name: form.get("name"), description: form.get("description"), categoryId: form.get("categoryId"), section: form.get("section"), sku: form.get("sku"), priceInCents: Math.round(Number(form.get("price")) * 100), quantity: Number(form.get("quantity")), productionDays: Number(form.get("productionDays")), imageUrls, customizationOptions: customizationOptions.length ? customizationOptions : undefined }),
+      body: JSON.stringify({ slug: form.get("slug"), name: form.get("name"), description: form.get("description"), categoryId: form.get("categoryId"), section: form.get("section"), sku: form.get("sku"), priceInCents: Math.round(Number(form.get("price")) * 100), quantity: Number(form.get("quantity")), productionDays: Number(form.get("productionDays")), imageUrls, customizationOptions }),
     });
     const payload = await response.json().catch(() => null);
     setSaving(false);

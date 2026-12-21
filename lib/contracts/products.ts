@@ -15,6 +15,16 @@ export type ProductInput = {
   customizationOptions?: CustomizationField[];
 };
 
+export function normalizeProductSlug(value: string): string {
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 function text(value: unknown, field: string): string {
   if (typeof value !== "string" || !value.trim()) throw new ContractError("BAD_REQUEST", `${field} is required.`);
   return value.trim();
@@ -44,8 +54,10 @@ export function parseProductInput(value: unknown): ProductInput {
       throw new ContractError("BAD_REQUEST", error instanceof Error ? error.message : "customizationOptions is invalid.");
     }
   }
+  const slug = normalizeProductSlug(text(value.slug, "slug"));
+  if (!slug) throw new ContractError("BAD_REQUEST", "slug must contain letters or numbers.");
   return {
-    slug: text(value.slug, "slug").toLowerCase(),
+    slug,
     name: text(value.name, "name"),
     description: text(value.description, "description"),
     categoryId: text(value.categoryId ?? value.category, "categoryId"),

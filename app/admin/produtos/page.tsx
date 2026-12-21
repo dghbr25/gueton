@@ -107,8 +107,8 @@ export default function Produtos() {
     await load();
   }
 
-  async function discontinue(id: string) {
-    if (!window.confirm("Descontinuar este produto? O histórico de pedidos será preservado.")) return;
+  async function removeProduct(id: string, name: string) {
+    if (!window.confirm(`Excluir "${name}" do catálogo? O produto ficará indisponível para novas vendas, mas o histórico de pedidos será preservado.`)) return;
 
     const token = localStorage.getItem("gueton-session-token");
     const response = await fetch(`/api/admin/products/${id}`, {
@@ -118,10 +118,11 @@ export default function Produtos() {
     const body = await response.json();
 
     if (!response.ok) {
-      setMessage(body.error?.message || "Não foi possível descontinuar o produto.");
+      setMessage(body.error?.message || "Não foi possível excluir o produto.");
       return;
     }
 
+    setMessage("Produto excluído do catálogo com sucesso.");
     await load();
   }
 
@@ -134,7 +135,7 @@ export default function Produtos() {
     const customizationRaw = (document.getElementById(`customization-${id}`) as HTMLTextAreaElement | null)?.value ?? "[]";
     let customizationOptions: CustomizationField[];
     try {
-      customizationOptions = JSON.parse(customizationRaw);
+      customizationOptions = JSON.parse(customizationRaw.trim() || "[]");
       if (!Array.isArray(customizationOptions)) throw new Error();
     } catch {
       setMessage("As opções de personalização precisam estar em formato JSON válido.");
@@ -237,7 +238,8 @@ export default function Produtos() {
                         <>
                           <td className="p-4">
                             <strong className="block text-[var(--brown)]">{product.name}</strong>
-                            <span className="mt-1 block text-xs text-[var(--brown-soft)]">{firstVariant?.sku || product.slug}</span>
+                            <span className="mt-1 block text-xs text-[var(--brown-soft)]">SKU: {firstVariant?.sku || "—"}</span>
+                            <span className="block text-xs text-[var(--brown-soft)]">Slug: {product.slug}</span>
                           </td>
                           <td className="p-4">{product.category}</td>
                           <td className="p-4">{formatMoney(productPrice)}</td>
@@ -281,7 +283,7 @@ export default function Produtos() {
                             <div className="flex flex-wrap gap-3">
                               <button onClick={() => setEditing(product.id)} className="text-sm font-semibold text-[#2167a2] underline underline-offset-4">Editar</button>
                               {product.status !== "DISCONTINUED" ? (
-                                <button onClick={() => discontinue(product.id)} className="text-sm font-semibold text-[#9a2c2c] underline underline-offset-4">Descontinuar</button>
+                                <button onClick={() => void removeProduct(product.id, product.name)} className="text-sm font-semibold text-[#9a2c2c] underline underline-offset-4">Excluir</button>
                               ) : (
                                 <button onClick={() => update(product.id, { status: "ACTIVE" })} className="text-sm font-semibold text-[#166b48] underline underline-offset-4">Reativar</button>
                               )}
