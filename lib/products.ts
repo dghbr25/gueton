@@ -3,6 +3,20 @@ import type { CustomizationField } from "@/lib/product-customization";
 ﻿export type ProductSection = "mais-vendidos" | "presentes" | "personalizados" | "kits" | "novidades";
 export type ProductVariant = { name:string; image:string };
 export type Product = { slug:string; name:string; description:string; price:number; category:string; section:ProductSection; emoji:string; image?:string; images?:string[]; variants?:ProductVariant[]; production:string; rating:number; reviewCount:number; badge?:string; customizationOptions?:CustomizationField[] };
+export function findProductBySlug(items: readonly Product[], slug: string): Product | undefined {
+  const exactMatch = items.find((product) => product.slug === slug);
+  if (exactMatch) return exactMatch;
+
+  try {
+    const decodedSlug = decodeURIComponent(slug);
+    const normalizedSlug = decodedSlug.normalize("NFC").toLowerCase();
+    return items.find((product) => product.slug.normalize("NFC").toLowerCase() === normalizedSlug);
+  } catch (error) {
+    if (error instanceof URIError) return undefined;
+    throw error;
+  }
+}
+
 export const products: Product[] = [
 {slug:"caneca-afeto",name:"Caneca Afeto",description:"Uma caneca para transformar o café em memória.",price:59.9,category:"Canecas e Garrafas",section:"mais-vendidos",emoji:"☕",image:"/gueton/products/canecas/caneca-01.png",production:"5 a 7 dias úteis",rating:4.9,reviewCount:28,badge:"Queridinho"},
 {slug:"caneca-amor-em-detalhes",name:"Caneca Amor em Detalhes",description:"Uma estampa afetiva para deixar a rotina mais especial.",price:59.9,category:"Canecas e Garrafas",section:"mais-vendidos",emoji:"☕",image:"/gueton/products/canecas/caneca-02.png",production:"5 a 7 dias úteis",rating:4.8,reviewCount:19},
@@ -40,4 +54,4 @@ export const products: Product[] = [
   {id:"aceite-prazo",label:"Estou ciente do prazo de produção informado acima.",type:"checkbox",required:true},
   {id:"observacoes",label:"Observações para a arte",type:"textarea",maxLength:500,placeholder:"Conte algum detalhe que devemos considerar."},
 ]}];
-export const formatPrice=(v:number)=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); export const getProduct=(slug:string)=>products.find(p=>p.slug===slug);
+export const formatPrice=(v:number)=>v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"}); export const getProduct=(slug:string)=>findProductBySlug(products,slug);

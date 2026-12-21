@@ -1,10 +1,10 @@
 import { ContractError } from "@/lib/contracts/http";
-import { parseProductInput } from "@/lib/contracts/products";
+import { normalizeProductSlug, parseProductInput } from "@/lib/contracts/products";
 
 describe("administrative product contracts", () => {
   it("normalizes valid product input to storage values", () => {
     expect(parseProductInput({
-      slug: "  caneca-afeto ",
+      slug: "  Produto   Personalizado ",
       name: "Caneca Afeto",
       description: "Produto personalizado",
       category: "Canecas",
@@ -13,7 +13,24 @@ describe("administrative product contracts", () => {
       quantity: 4,
       productionDays: 5,
       imageUrls: ["/gueton/products/canecas/caneca-01.png"],
-    })).toMatchObject({ slug: "caneca-afeto", sku: "SKU-1", priceInCents: 5990, quantity: 4 });
+    })).toMatchObject({ slug: "produto-personalizado", sku: "SKU-1", priceInCents: 5990, quantity: 4 });
+  });
+
+  it("normalizes accented slugs and empty personalization options", () => {
+    const product = parseProductInput({
+      slug: "Pasta semi cartonada",
+      name: "Pasta semi cartonada",
+      description: "Produto",
+      category: "Papelaria",
+      sku: "PAS-1",
+      priceInCents: 5000,
+      quantity: 1,
+      customizationOptions: [],
+    });
+
+    expect(normalizeProductSlug("Pasta semi cartonada")).toBe("pasta-semi-cartonada");
+    expect(product.slug).toBe("pasta-semi-cartonada");
+    expect(product.customizationOptions).toEqual([]);
   });
 
   it("rejects invalid prices, stock and external image URLs", () => {
