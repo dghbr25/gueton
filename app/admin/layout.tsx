@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const links = [
-  ["Visão geral", "/admin"], ["Relatórios", "/admin/relatorios"], ["Produtos", "/admin/produtos"], ["Categorias", "/admin/categorias"], ["Estoque", "/admin/estoque"], ["Pedidos", "/admin/pedidos"], ["Personalizações", "/admin/personalizacoes"], ["Artes", "/admin/artes"], ["Experiências da loja", "/admin/experiencias"], ["Clientes", "/admin/clientes"], ["Usuários", "/admin/usuarios"], ["Integração Shopee", "/admin/integracoes/shopee"],
+  ["Visão geral", "/admin"], ["Relatórios", "/admin/relatorios"], ["Produtos", "/admin/produtos"], ["Categorias", "/admin/categorias"], ["Estoque", "/admin/estoque"], ["Pedidos", "/admin/pedidos"], ["Personalizações", "/admin/personalizacoes"], ["Artes", "/admin/artes"], ["Experiências da loja", "/admin/experiencias"], ["Clientes", "/admin/clientes"], ["Usuários", "/admin/usuarios"], ["WhatsApp", "/admin/integracoes/whatsapp"], ["Integração Shopee", "/admin/integracoes/shopee"],
 ];
 export default function AdminLayout({ children }: { children: ReactNode }) {
  const router = useRouter();
