@@ -163,7 +163,10 @@ async function forwardToApi(jid: string, text: string): Promise<void> {
   if (!key) return
   sessionToJid.set(key, jid)
   await axios.post(`${config.apiBaseUrl}${config.webhookPath}`, { from: key, text }, {
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(config.statusSecret ? { 'x-baileys-secret': config.statusSecret } : {}),
+    },
     timeout: 15000,
   })
   logger.info({ key, text }, 'Mensagem encaminhada para API')
@@ -425,7 +428,13 @@ async function startBridge(): Promise<void> {
               from: key,
               type: 'location',
               content: { lat: location.lat, lng: location.lng },
-            }, { headers: { 'Content-Type': 'application/json' }, timeout: 15000 })
+            }, {
+              headers: {
+                'Content-Type': 'application/json',
+                ...(config.statusSecret ? { 'x-baileys-secret': config.statusSecret } : {}),
+              },
+              timeout: 15000,
+            })
             logger.info({ key }, 'Localização encaminhada para API')
           }
         } catch (error: any) {
@@ -465,7 +474,13 @@ async function startBridge(): Promise<void> {
                 from: key,
                 type: mediaType,
                 content: { url: mediaUrl, mimeType },
-              }, { headers: { 'Content-Type': 'application/json' }, timeout: 15000 })
+              }, {
+                headers: {
+                  'Content-Type': 'application/json',
+                  ...(config.statusSecret ? { 'x-baileys-secret': config.statusSecret } : {}),
+                },
+                timeout: 15000,
+              })
               logger.info({ key, mediaType }, 'Mídia encaminhada para API')
             }
           }
