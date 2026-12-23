@@ -185,7 +185,10 @@ async function flushApiOutbox(sock: ReturnType<typeof makeWASocket>): Promise<vo
   pollInFlight = true
   try {
     const url = `${config.apiBaseUrl}${config.outboxPath}`
-    const response = await axios.get<Array<{ to: string; text: string }>>(url, { timeout: 10000 })
+    const response = await axios.get<Array<{ to: string; text: string }>>(url, {
+      timeout: 10000,
+      headers: config.statusSecret ? { 'x-baileys-secret': config.statusSecret } : undefined,
+    })
     for (const item of response.data ?? []) {
       const key = normalizePhone(item.to)
       if (!key || !item.text) continue
