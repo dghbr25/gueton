@@ -14,6 +14,7 @@ const state: WhatsAppState = globalState.whatsapp ?? {
   outbox: [],
   conversations: new Map(),
 };
+if (!state.conversations) state.conversations = new Map();
 if (!globalState.whatsapp) globalState.whatsapp = state;
 
 export function getWhatsAppStatus(): WhatsAppStatus {
