@@ -2,14 +2,17 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 export type WhatsAppStatus = { state: "connecting" | "qr" | "connected" | "disconnected"; qr: string | null; updatedAt: string };
 type OutboxItem = { to: string; text: string };
+type ConversationStage = "menu" | "name" | "phone" | "address" | "order" | "doubt" | "human";
+type WhatsAppState = { status: WhatsAppStatus; outbox: OutboxItem[]; conversations: Map<string, ConversationStage> };
 
 const globalState = globalThis as unknown as {
-  whatsapp?: { status: WhatsAppStatus; outbox: OutboxItem[] };
+  whatsapp?: WhatsAppState;
 };
 
-const state = globalState.whatsapp ?? {
+const state: WhatsAppState = globalState.whatsapp ?? {
   status: { state: "disconnected" as const, qr: null, updatedAt: new Date(0).toISOString() },
   outbox: [],
+  conversations: new Map(),
 };
 if (!globalState.whatsapp) globalState.whatsapp = state;
 
@@ -40,15 +43,56 @@ export function isWhatsAppSecretValid(request: Request): boolean {
 
 export function buildWhatsAppReply(from: string, input: string): string {
   const text = input.trim().toLowerCase();
-  const site = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-  if (["1", "catalogo", "catálogo", "produtos"].includes(text)) {
+  const site = process.env.NEXT_PUBLIC_APP_URL ?? "https://ateliegueton.com.br";
+  const conversations = state.conversations;
+  const stage = conversations.get(from) ?? "menu";
+
+  if (["oi", "olá", "ola", "bom dia", "boa tarde", "boa noite", "menu", "início", "inicio"].includes(text)) {
+    conversations.set(from, "menu");
+    return "Olá! Seja bem-vindo(a) à Gueton. Posso ajudar com produtos, pedidos e entregas.\n\n1 - Fazer cadastro\n2 - Ver produtos\n3 - Consultar pedido em aberto\n4 - Tirar uma dúvida\n5 - Falar com atendente";
+  }
+  if (stage === "name") {
+    conversations.set(from, "phone");
+    return "Obrigado! Agora informe seu telefone com DDD.";
+  }
+  if (stage === "phone") {
+    conversations.set(from, "address");
+    return "Telefone registrado. Informe o endereço completo para entrega (rua, número, bairro, cidade e CEP).";
+  }
+  if (stage === "address") {
+    conversations.set(from, "menu");
+    return "Cadastro concluído! Seus dados foram recebidos para este atendimento.\n\nPosso ajudar com mais alguma coisa?\n1 - Ver produtos\n2 - Consultar pedido\n4 - Tirar uma dúvida\n5 - Falar com atendente";
+  }
+  if (stage === "order") {
+    conversations.set(from, "menu");
+    return `Vou consultar o pedido ${input.trim()} e nossa equipe retornará com a atualização. Se preferir, fale com um atendente usando a opção 5.`;
+  }
+  if (stage === "doubt") {
+    conversations.set(from, "menu");
+    return "Recebi sua dúvida. Nossa equipe vai analisar e responder por aqui. Se for urgente, responda 5 para falar com um atendente.";
+  }
+  if (stage === "human") {
+    return "Seu atendimento foi encaminhado para nossa equipe. Em breve alguém falará com você por aqui.";
+  }
+  if (["1", "cadastro", "cadastrar"].includes(text)) {
+    conversations.set(from, "name");
+    return "Vamos fazer seu cadastro básico. Qual é o seu nome completo?";
+  }
+  if (["2", "catalogo", "catálogo", "produtos"].includes(text)) {
     return `Confira nossos produtos e personalizações: ${site}/produtos\n\nSe quiser, me diga o nome do produto que você procura.`;
   }
-  if (["2", "pedido", "pedidos", "rastrear"].includes(text)) {
-    return "Para consultar um pedido, envie o número do pedido. Se ainda não comprou, responda 1 para ver o catálogo.";
+  if (["3", "pedido", "pedidos", "rastrear"].includes(text)) {
+    conversations.set(from, "order");
+    return "Informe o número do pedido que deseja consultar.";
   }
-  if (["3", "atendente", "suporte", "humano"].includes(text)) {
+  if (["4", "duvida", "dúvida", "duvidas", "dúvidas"].includes(text)) {
+    conversations.set(from, "doubt");
+    return "Descreva sua dúvida e nossa equipe responderá por aqui.";
+  }
+  if (["5", "atendente", "suporte", "humano"].includes(text)) {
+    conversations.set(from, "human");
     return "Vou encaminhar seu contato para nossa equipe. Conte brevemente como podemos ajudar.";
   }
-  return `Olá! Sou o atendimento da Gueton. Como posso ajudar?\n\n1 - Ver catálogo\n2 - Consultar pedido\n3 - Falar com atendente\n\nSeu contato (${from}) será usado apenas para este atendimento.`;
+  conversations.set(from, "menu");
+  return "Não consegui identificar a opção. Responda com um número:\n1 - Fazer cadastro\n2 - Ver produtos\n3 - Consultar pedido em aberto\n4 - Tirar uma dúvida\n5 - Falar com atendente";
 }
