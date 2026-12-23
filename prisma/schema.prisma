@@ -561,3 +561,28 @@ model NotificationEvent {
   @@index([status, createdAt])
   @@index([orderId, createdAt])
 }
+
+model WhatsAppContact {
+  id        String   @id @default(cuid())
+  waId      String   @unique
+  name      String?
+  phone     String?
+  address   String?
+  latitude  Float?
+  longitude Float?
+  messages  WhatsAppMessage[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([phone])
+}
+
+model WhatsAppMessage {
+  id        String   @id @default(cuid())
+  contactId String
+  direction String
+  type      String   @default("text")
+  content   String
+  createdAt DateTime @default(now())
+  contact   WhatsAppContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  @@index([contactId, createdAt])
+}

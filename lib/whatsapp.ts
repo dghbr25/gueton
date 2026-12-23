@@ -50,27 +50,27 @@ export function buildWhatsAppReply(from: string, input: string): string {
 
   if (["oi", "olá", "ola", "bom dia", "boa tarde", "boa noite", "menu", "início", "inicio"].includes(text)) {
     conversations.set(from, "menu");
-    return "Olá! Seja bem-vindo(a) à Gueton. Posso ajudar com produtos, pedidos e entregas.\n\n1 - Fazer cadastro\n2 - Ver produtos\n3 - Consultar pedido em aberto\n4 - Tirar uma dúvida\n5 - Falar com atendente";
+    return "✨ Olá! Seja bem-vindo(a) à Gueton! 🛍️\n\nPosso ajudar com produtos, pedidos e entregas. 😊\n\n1️⃣ Fazer cadastro\n2️⃣ Ver produtos\n3️⃣ Consultar pedido em aberto\n4️⃣ Tirar uma dúvida\n5️⃣ Falar com atendente";
   }
   if (stage === "name") {
     conversations.set(from, "phone");
-    return "Obrigado! Agora informe seu telefone com DDD.";
+    return "Perfeito! 😊 Agora informe seu telefone com DDD 📱.";
   }
   if (stage === "phone") {
     conversations.set(from, "address");
-    return "Telefone registrado. Informe o endereço completo para entrega (rua, número, bairro, cidade e CEP).";
+    return "Telefone registrado ✅\n\nEnvie o endereço completo para entrega 📦 (rua, número, bairro, cidade e CEP) ou compartilhe sua localização 📍 pelo WhatsApp.";
   }
   if (stage === "address") {
     conversations.set(from, "menu");
-    return "Cadastro concluído! Seus dados foram recebidos para este atendimento.\n\nPosso ajudar com mais alguma coisa?\n1 - Ver produtos\n2 - Consultar pedido\n4 - Tirar uma dúvida\n5 - Falar com atendente";
+    return "Cadastro concluído com sucesso! 🎉 Seus dados foram recebidos.\n\nPosso ajudar com mais alguma coisa? 😊\n2️⃣ Ver produtos\n3️⃣ Consultar pedido\n4️⃣ Tirar uma dúvida\n5️⃣ Falar com atendente";
   }
   if (stage === "order") {
     conversations.set(from, "menu");
-    return `Vou consultar o pedido ${input.trim()} e nossa equipe retornará com a atualização. Se preferir, fale com um atendente usando a opção 5.`;
+    return `🔎 Vou consultar o pedido ${input.trim()} e nossa equipe retornará com a atualização. Se preferir, responda 5️⃣ para falar com um atendente.`;
   }
   if (stage === "doubt") {
     conversations.set(from, "menu");
-    return "Recebi sua dúvida. Nossa equipe vai analisar e responder por aqui. Se for urgente, responda 5 para falar com um atendente.";
+    return "Recebi sua dúvida 💬 Nossa equipe vai analisar e responder por aqui. Se for urgente, responda 5️⃣ para falar com um atendente.";
   }
   if (stage === "human") {
     return "Seu atendimento foi encaminhado para nossa equipe. Em breve alguém falará com você por aqui.";
@@ -92,8 +92,8 @@ export function buildWhatsAppReply(from: string, input: string): string {
   }
   if (["5", "atendente", "suporte", "humano"].includes(text)) {
     conversations.set(from, "human");
-    return "Vou encaminhar seu contato para nossa equipe. Conte brevemente como podemos ajudar.";
+    return "👩‍💼 Vou encaminhar seu contato para nossa equipe. Conte brevemente como podemos ajudar.";
   }
   conversations.set(from, "menu");
-  return "Não consegui identificar a opção. Responda com um número:\n1 - Fazer cadastro\n2 - Ver produtos\n3 - Consultar pedido em aberto\n4 - Tirar uma dúvida\n5 - Falar com atendente";
+  return "Não consegui identificar a opção. 🤔\n\nResponda com um número:\n1️⃣ Fazer cadastro\n2️⃣ Ver produtos\n3️⃣ Consultar pedido em aberto\n4️⃣ Tirar uma dúvida\n5️⃣ Falar com atendente";
 }
